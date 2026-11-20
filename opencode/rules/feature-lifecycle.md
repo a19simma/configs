@@ -33,7 +33,7 @@ A journey marked **critical** is one whose failure stops the product or loses da
 - An SLO on the probe's success rate and latency alerts when it breaks.
 - A readiness review, written in the journey doc, answers failure modes, capacity, rollback, and which metric or log shows the journey failing.
 
-The journey test proves the build; the probe proves the deployment. They share the journey doc, not code. A journey can be critical at any stage.
+The journey test proves the build; the probe proves the deployment. They share the journey doc, not code. A journey can be marked critical at any stage, but its probe and SLO run only once the feature is beta or GA; an alpha feature has no probe.
 
 ## Tracking
 
