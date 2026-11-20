@@ -6,7 +6,7 @@ Each feature carries a **stage**, a product field that says how settled it is an
 
 A **user journey** is the sequence of tasks a user must complete for a feature to be worth anything. Example: for "pods run jobs", one journey is create user, create box, submit job, see the job succeed with its output.
 
-- Each journey is a doc in `docs/journeys/NNNN-<slug>.md`, numbered like ADRs: the user, the steps, what the user sees at each step, the features it spans, its critical flag, and the journey test that drives it. Change the doc in the same commit as any behaviour change to a step.
+- Each journey is a doc at `docs/journeys/<group>/<name>.md`, named for what the user achieves (`boxes/setup-and-run-job.md`), never numbered. Group by product area; a journey that spans areas sits under the area where it starts. The doc holds the user, the steps, what the user sees at each step, the features it spans, its critical flag, and the journey test that drives it. Change the doc in the same commit as any behaviour change to a step.
 - The user names one to three journeys when requesting a feature. An agent drafts the doc; the user confirms it before the test is written.
 
 ## Journey tests
@@ -46,7 +46,7 @@ Stages: alpha, beta, ga, deprecated. A promotion appends a History row; it never
 
 | Feature | Stage | Since | Until | Journeys | Tracking |
 |---|---|---|---|---|---|
-| managed-boxes | alpha | 0.7.0 | | [0001](journeys/0001-run-job-in-box.md) | #42 |
+| managed-boxes | alpha | 0.7.0 | | [setup-and-run-job](journeys/boxes/setup-and-run-job.md) | #42 |
 
 ## History
 
