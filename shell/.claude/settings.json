@@ -47,10 +47,6 @@
           {
             "type": "command",
             "command": "rtk hook claude"
-          },
-          {
-            "type": "command",
-            "command": "PATH=\"$HOME/.local/share/mise/shims:$PATH\" \"$HOME/.claude/hooks/bash-guard.sh\""
           }
         ]
       },
