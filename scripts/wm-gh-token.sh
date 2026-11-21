@@ -9,7 +9,8 @@
 # them into /tmp/.config/gh and /tmp/.local/share/forgejo-cli.
 #
 # gh: the account comes from $WM_GH_USER, else the first line of
-# ${XDG_CONFIG_HOME:-~/.config}/wm-gh/user. Its token comes from the host
+# ${XDG_CONFIG_HOME:-~/.config}/wm-gh/user, else the host's active gh login
+# (`gh api user`). Its token comes from the host
 # keyring and stays out of the normal shell's env. Only that account goes in,
 # so any other login in ~/.config/gh/hosts.yml never reaches a sandbox.
 # config.yml carries `version: "1"` so gh skips the config migration that dies
@@ -33,7 +34,10 @@ gh_login() {
         [ -f "$cfg" ] && IFS= read -r user < "$cfg"
     fi
     if [ -z "$user" ]; then
-        echo "wm-gh-token: no gh account, set WM_GH_USER or write it to ${XDG_CONFIG_HOME:-$HOME/.config}/wm-gh/user, sandbox keeps $dir as is" >&2
+        user=$(gh api user --jq .login 2>/dev/null) || user=""
+    fi
+    if [ -z "$user" ]; then
+        echo "wm-gh-token: no gh account and no active gh login, set WM_GH_USER or write it to ${XDG_CONFIG_HOME:-$HOME/.config}/wm-gh/user, sandbox keeps $dir as is" >&2
         return 0
     fi
     mkdir -p "$dir" && chmod 700 "$dir" || return 0
