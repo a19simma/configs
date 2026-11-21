@@ -16,7 +16,6 @@
       "NotebookEdit"
     ]
   },
-  "model": "claude-sonnet-5-5",
   "disableClaudeAiConnectors": true,
   "disableBundledSkills": true,
   "hooks": {
