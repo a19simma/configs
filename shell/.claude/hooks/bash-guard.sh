@@ -19,7 +19,7 @@ def subject_ok:
   ( if ($c | test(gitcmd("commit"))) then
       ( if ($c | test("co-authored-by|signed-off-by|generated with claude code"; "i")) then
           "DENY:Commit message carries attribution (Co-Authored-By, Signed-off-by or Generated with Claude Code). Remove it; the message holds the semantic subject and an optional short body only."
-        elif ($c | test("\\s(-s|--signoff)(\\s|$)")) then
+        elif any(($c | args("commit"))[][]; . == "--signoff" or test("^-[a-zA-Z]*s[a-zA-Z]*$")) then
           "DENY:--signoff adds a Signed-off-by trailer. Commit without it."
         elif ($c | test("<<|\\s-F\\s|\\s--file[=\\s]")) then empty
         else
