@@ -204,7 +204,7 @@ sandbox:
       writable: false
 
     - host_path: ~/repos/configs/opencode/rules
-      guest_path: /tmp/.claude/rules
+      guest_path: /tmp/.claude/rule-files
       writable: false
 
     - host_path: ~/repos/configs/opencode/AGENTS.md

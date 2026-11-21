@@ -3,7 +3,7 @@ name: review-security
 description: "Security-only review. OWASP Top 10 structured, CVSS-scored findings. Single authority for all security checks: injection, auth, secrets, headers, access control, CSRF, rate limiting. Use when the user wants a security audit of a diff, branch, or PR."
 ---
 
-First, read `~/.claude/rules/security-input.md`, `~/.claude/rules/ops-hygiene.md` and apply every rule in them.
+First, read `~/.claude/rule-files/security-input.md`, `~/.claude/rule-files/ops-hygiene.md` and apply every rule in them.
 
 # Security Audit
 

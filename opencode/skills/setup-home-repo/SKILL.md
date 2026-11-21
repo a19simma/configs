@@ -92,5 +92,5 @@ the reason.
 ## Local notes
 
 - The coordinator session lives in the Home Repo: it runs `delegate`, `rush-delegate` and `orchestrate`, owns lane retirement, and keeps the coordinator decision log.
-- `~/.claude/skills` and `~/.claude/rules` are symlinks into `~/repos/configs/opencode`. Moving an item out of configs means repointing its symlink in the same step, then checking a fresh session still lists the skill.
+- `~/.claude/skills` and `~/.claude/rule-files` are symlinks into `~/repos/configs/opencode`. Moving an item out of configs means repointing its symlink in the same step, then checking a fresh session still lists the skill.
 - Moving the coordinator transcript: copy `~/.claude/projects/<old-path-slug>/<session>.jsonl` into the Home Repo's slug folder and run `claude --resume` there. Recreate session-only crons in the new session.
