@@ -35,11 +35,11 @@ Create `.ralph/` at the repo root and add `.ralph/` to `.git/info/exclude`. Done
 - `progress.md`: empty. Workers read it and append learnings.
 - `improvements.md`: empty. Only you append to it, see Improvements.
 
-Ask the human about every unknown in `goal.md` before the loop starts. Each question carries your recommendation, in the open-decisions format.
+Ask the human about every unknown in `goal.md` before the loop starts. Each question carries your recommendation, in the open-decisions format. Decide routine choices per the CLAUDE.md "Decide routine choices" rule and log them under "Decided": never ask about a scratch or throwaway path, a local commit on a lane or the integration branch, a read-only command, taking the recommended option, or starting a dependent task now and rebasing later.
 
 ## 2. Loop
 
-A turn ends only when every remaining task is passed, blocked, or waiting on a human decision, or the iteration cap is hit. A running job alone never justifies a report: end the turn silently after dispatching, and rely on the notification and the heartbeat to wake you. Ready tasks plus free lanes means dispatch in this turn. A landing, verify result or gate result is a step, never a stopping point: do the next step in the same turn and report only at Exit or on a block. Arm the heartbeat (below) at loop start. On every wake-up, run Sweep, then Pick, before anything else.
+A turn ends only when every remaining task is passed, blocked, or waiting on a human decision, or the iteration cap is hit, and every pending job or lane has a waiter (a `pueue wait`, a `test` agent, or the heartbeat). An announced action is made in the same turn: "dispatching X" is followed by the call. A running job alone never justifies a report: end the turn silently after dispatching, and rely on the notification and the heartbeat to wake you. Ready tasks plus free lanes means dispatch in this turn. A landing, verify result or gate result is a step, never a stopping point: do the next step in the same turn and report only at Exit or on a block. Arm the heartbeat (below) at loop start. On every wake-up, run Sweep, then Pick, before anything else.
 
 ### Heartbeat
 

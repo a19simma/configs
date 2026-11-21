@@ -16,8 +16,8 @@ Like `delegate`, with the verify loop cut down. Build the brief by the `delegate
    - One review pass: a single `review-bugs` agent on the diff. Skip the other four.
    - UI changes keep the `delegate` screenshot rule: before from `main`, after from the branch, desktop 1440px stacked and mobile 390px side by side, committed under `<branch>/` on `pr-assets-simon`, linked by SHA with `?raw=true`. One page per fix.
    - Squash the branch to one commit per work item before the push, with `Plane: <ID>` in the body. After a push, fold in only with `--force-with-lease`.
-   - Open the PR ready for review the moment those pass. Title and body follow `pr-risk-map`, no attribution line, no session link.
-   - PR watch: poll `gh run list --branch <b>` and `gh pr view <n> --json comments,reviews` (never `--comments` or `gh pr checks`: the fine-grained token cannot read check runs) for up to 20 minutes. Fix a red check on the branch. Report a red check from outside the branch.
+   - Open the PR ready for review the moment those pass. Title and body follow CLAUDE.md "Pull requests", repeated in the brief.
+   - PR watch: poll `gh run list --branch <b>` and `gh pr view <n> --json comments,reviews` (never `--comments` or `gh pr checks`, see `delegate` Pitfalls) for up to 20 minutes. Fix a red check on the branch. Report a red check from outside the branch.
    - The PR body lists what was skipped under a `Skipped for speed` heading: the checks not run locally, the review agents not run, the unverified paths.
 4. **Mark the priority.** Tell the lane it goes first and that nothing outside the ticket's scope belongs in the diff. A question the ticket does not answer goes back to the orchestrator, not into a guess.
 5. **Verify pickup, report, and register the cron check** exactly as `delegate` steps 7 to 9 say.
