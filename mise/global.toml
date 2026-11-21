@@ -74,18 +74,7 @@ coreutils = "0.12.0"
 "github:bootandy/dust" = "1.2.7"
 zig = "0.14.1"
 pandoc = "latest"
-
-[tool_alias]
-pueue = "github:Nukesor/pueue"
-pueued = "github:Nukesor/pueue"
-
-[tools.pueue]
-version = "4.0.4"
-asset_pattern = "pueue-aarch64-apple-darwin"
-
-[tools.pueued]
-version = "4.0.4"
-asset_pattern = "pueued-aarch64-apple-darwin"
+"cargo:pueue" = "4.0.4"
 
 [settings]
 # Most of these tools resolve version lists by asking the GitHub releases API.
