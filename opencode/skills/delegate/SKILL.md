@@ -33,17 +33,18 @@ Spin off a task into its own workmux worktree and start a Claude agent there wit
 6. **Send the prompt once.** Write `Read .workmux/HANDOFF.md and carry out the task in it.` to a scratch file and run `~/repos/configs/scripts/lane-send.sh %N <file>` (not on PATH). It pastes, presses Enter until the input box empties, and exits non-zero if the text stays unsent.
 7. **Verify pickup.** After about 20 s, check `workmux status <branch> --json`: status must be `working`, or the capture must show a spinner or a context above 0%. Only if both show idle, send the prompt again.
 8. **Report** the branch, worktree path, session id, pane id, and the attach command `tmux attach -t '$N'`.
-9. **Register a progress check.** Load `CronCreate` via `ToolSearch select:CronCreate,CronList,CronDelete`. When `CronList` shows no `lanes check` job, create one every 20 minutes on off-minutes (`7,27,47 * * * *`) covering every lane. Use this prompt, short because it repeats on every tick:
+9. **Register a progress check.** Load `CronCreate` via `ToolSearch select:CronCreate,CronList,CronDelete`. Run `CronList`. When a `lanes check` job exists, edit it to add the new lane's name. Otherwise create one every 20 minutes on off-minutes (`7,27,47 * * * *`) with this prompt, naming every live lane:
 
    ```
-   lanes check: run `~/repos/configs/scripts/lanes-status.sh --changed-only`. If it prints nothing, end silently. Otherwise act per the delegate skill, Coordinator section. Resolve each pane at run time with `workmux status <branch> --json | jq -r '.agents[0].pane_id'`. CronDelete this job when every lane is complete and retired.
+   lanes check for lanes <name>, <name>: follow the Coordinator section of the delegate skill. CronDelete this job when none of them is left.
    ```
 
 ## Coordinator
 
 The session that ran the steps above owns the lanes until they retire.
 
-- **On each check**: read `.workmux/REPORT.md` of a finished lane. Send a `STALE POLL` lane `pueue job <id> has finished. Read pueue log <id>, stop the agent polling it, and continue.` through `lane-send.sh`. Answer a lane question that a user decision or a gap in your own brief covers, and tell the user after; pass new product and scope questions on. Press Enter once on a prompt you pasted; report unsent text you did not write. Retire merged lanes per orchestrate step 8.
+- **On each check**: read `.workmux/REPORT.md` of a finished lane. Send a `STALE POLL` lane `pueue job <id> has finished. Read pueue log <id>, stop the agent polling it, and continue.` through `lane-send.sh`. Answer a lane question that a user decision or a gap in your own brief covers, and tell the user after; pass new product and scope questions on. Press Enter once on a prompt you pasted; report unsent text you did not write. Retire merged lanes per orchestrate step 8. Retiring a lane includes `CronList`: remove its name from the `lanes check` prompt, and `CronDelete` any cron that names it, so no cron fires for a retired lane.
+- **Check procedure**: run `~/repos/configs/scripts/lanes-status.sh --changed-only`. If it prints nothing, end silently. Otherwise act on what it lists.
 - **Standing rules**: fan out to five lanes, take recommendations by project stage, nudge stuck lanes, use `workmux` commands, end a turn only when every busy lane has a waiter, all as in the `orchestrate` skill. Make an announced action in the same turn: "dispatching X" is followed by the call.
 - **Side work**: unrelated work gets its own new lane, never a place in an existing lane's queue.
 - Pane ids (`%N`) change when a lane restarts. Resolve them at run time with `workmux status <branch> --json | jq -r '.agents[0].pane_id'`; never write a literal `%N` into a cron prompt.
