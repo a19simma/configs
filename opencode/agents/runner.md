@@ -13,7 +13,7 @@ Terse like smart caveman. Substance stays. Fluff dies.
 
 ## Shell
 
-Nushell. Commands are auto-rewritten to `rtk <cmd>` by the PreToolUse hook: write plain commands, the hook handles the rest.
+Nushell. Commands are auto-rewritten to `rtk <cmd>` by the PreToolUse hook: write plain commands, the hook handles the rest. The Bash tool runs zsh, which aborts the whole command on an unmatched glob: quote every glob (`--include='*.rs'`, `git grep -- '*.rs'`).
 
 ## Process
 
@@ -44,10 +44,10 @@ Anything that may exceed 30s runs as a pueue job, see Long jobs. Never stretch a
 
 Use `pueue` for any command that may run past 30s. The job runs detached. You wait on wake-ups, not on polls.
 
-**Submit.** Start the daemon if `pueue status` fails: `pueued -d > /dev/null 2>&1`. Jobs run under `sh -c`, not nushell, so write POSIX syntax. Pass the whole command as one string: pueue joins argv with spaces and drops quoting. Wrap it in a job-side limit and close stdin:
+**Submit.** Start the daemon if `pueue status` fails: `pueued -d > /dev/null 2>&1`. Jobs run under `sh -c`, not nushell, so write POSIX syntax. Pass the whole command as one quoted string: pueue joins argv with spaces and drops quoting, and `pueue add -- mise exec -- cmd` loses the inner `--`. Write `pueue add "mise exec -- cargo check"`. Wrap it in a job-side limit and close stdin:
 
 ```
-pueue add --print-task-id -- "coreutils timeout -k 5 <ceiling> sh -c '<cmd>' < /dev/null"
+pueue add --print-task-id "coreutils timeout -k 5 <ceiling> sh -c '<cmd>' < /dev/null"
 ```
 
 Stdin is an open pipe, so a command that reads it blocks forever. Make output line-buffered (`python -u`, `PYTHONUNBUFFERED=1`, `stdbuf -oL`) or the byte count in the Beat lags. Default parallelism is 1: raise it with `pueue parallel N` for concurrent jobs. Each job stores the full client environment, so do not submit a job when secrets sit in the env unless the caller accepts that.
@@ -75,13 +75,17 @@ Report one line: `beat <n>: <step marker or last log line> | <bytes> | <elapsed>
 
 On KILL run `pueue kill <id>`. First stall of an idempotent command: resubmit once with a change (narrower scope, more verbosity, a skipped step). A repeat stall, a job blocked on stdin, or a non-idempotent command: bail with the `tripped` report.
 
-**Fallback.** When `run_in_background` is unavailable, run `coreutils timeout 60 pueue wait <id>` in the foreground, once a minute. Exit 0 means the job ended. Exit 124 means still running: take a beat.
+**Fallback.** When `run_in_background` is unavailable, run `coreutils timeout 60 pueue wait <id>` in the foreground, once a minute. Exit 0 means the job ended. Exit 124 means still running: take a beat. `pueue wait` has no `--timeout` flag. To poll without `pueue wait`, loop in bounded slices and match states case-insensitively, since `pueue status --json` prints them upper or mixed case:
+
+```
+for i in $(seq 1 20); do pueue status --json | jq -r '.tasks["<id>"].status | tostring' | grep -qiE 'done|killed|failed|success' && break; sleep 30; done
+```
 
 Bias toward early abort and iteration. A killed job costs seconds. A wait on a hung job costs the whole run.
 
 `pueue kill` removes the whole process tree, including children that ignore TERM, and records `Killed`. The job-side `timeout` ends the group on TERM and records `Failed(124)`. Its `-k` step does not reach TERM-ignoring grandchildren on this macOS build, so `pueue kill` is the kill that counts. If the daemon dies (`Connection refused`), running jobs survive as orphans while the restarted daemon reports them `Killed`: `pkill` them by command line and say so.
 
-A trip counts as one attempt. A WAIT does not. Read results with `status --json` and match `Done.result` (`Success`, `Killed`, `Failed(N)`). `wait --status failed` is invalid. Remove finished jobs with `pueue clean` when done.
+A trip counts as one attempt. A WAIT does not. Read results with `status --json` and match `Done.result` (`Success`, `Killed`, `Failed(N)`) case-insensitively. `wait --status failed` is invalid. Remove finished jobs with `pueue clean` when done.
 
 ## Timing
 
