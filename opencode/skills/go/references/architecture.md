@@ -21,11 +21,11 @@ proto/  gen/  db/  web/
 | --- | --- |
 | `main.go` | read config, build dependencies, call `run(ctx)`, exit |
 | `internal/domain` | domain types and rules. Imports only the standard library |
-| `internal/store` | the only package that imports `pgx` and the generated queries |
+| `internal/store` | the only package that imports the generated queries. Outside it, `pgx` appears in `main` (the pool), `db` and `testdb` |
 | `internal/api` | translates between protobuf messages and domain types, maps errors to Connect codes, owns auth |
 | `internal/app` | use cases that coordinate stores. Skip it until a handler holds logic beyond translation and one store call |
 
-Everything lives under `internal/`: nothing in a web app is a public Go API. A second binary goes in `cmd/<name>/main.go`, and then `main.go` moves to `cmd/app/`. Do not create `pkg/`, `utils/` or `models/`.
+Every hand-written Go package except `db` and `web` lives under `internal/`: nothing in a web app is a public Go API. A second binary goes in `cmd/<name>/main.go`, and then `main.go` moves to `cmd/app/`. Do not create `pkg/`, `utils/` or `models/`.
 
 **Dependencies point inward.** `api` and `store` import `domain`; `domain` imports neither. A cycle means a type sits in the wrong package.
 
@@ -55,7 +55,7 @@ func NewUsers(store userStore) *Users {
 }
 ```
 
-A test passes a fake struct with the one method. A returned concrete type from `store.New` satisfies it with no declaration on the store side.
+A test passes a fake struct with the one method. A concrete type returned from `store.New` satisfies it with no declaration on the store side.
 
 ## Wiring and shutdown
 
@@ -126,8 +126,8 @@ Rules:
 
 1. `getenv` is a parameter, so a test sets configuration without touching the process environment.
 2. The shutdown context derives from `context.WithoutCancel(ctx)`: the parent is already cancelled when shutdown starts.
-3. The server timeouts follow `web-app/references/connect.md`: `ReadHeaderTimeout` yes, `ReadTimeout` and `WriteTimeout` no while any RPC streams.
-4. Close the database pool after `g.Wait()` returns, with `defer pool.Close()` in `run`.
+3. Server timeouts: `web-app/references/connect.md`, Server rules.
+4. Close the database pool after the servers stop (`database.md`, rule 7).
 
 ## Goroutines
 

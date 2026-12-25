@@ -63,12 +63,3 @@ Start at `iota + 1` so the zero value is not a valid role. Do not add a `default
 | `map` read and written from two goroutines | a mutex in the owning type, or confine it to one goroutine |
 | `http.DefaultClient`, `http.Get` | a client with a timeout, built in `main` |
 | `fmt.Sprintf` to build SQL, shell commands or paths from input | sqlc, `exec.Command` argument list, `filepath.Join` after validation |
-
-## Comments
-
-No inline comments in code, tests or config. A comment that explains what the code does means the code needs a better name. Godoc is the exception:
-
-- Every exported identifier has a doc comment that starts with its name and is a full sentence: `// Store persists users in Postgres.`
-- A package has one `doc.go` or one package comment starting `// Package store ...`.
-- `// Deprecated:` has its own paragraph, per the Go convention.
-- `//go:generate`, `//go:embed` and `//nolint:linter // reason` are directives, not comments. A `nolint` carries the linter name and a reason, and the `nolintlint` linter fails the build on a bare one.

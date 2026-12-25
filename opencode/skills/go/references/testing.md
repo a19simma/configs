@@ -16,9 +16,9 @@ Sources: [`testing`](https://pkg.go.dev/testing), [Go blog: subtests](https://go
 
 ## Real Postgres
 
-One container per test package, one database per test, cloned from a template. A container per test costs seconds each. A shared database with `TRUNCATE` forbids `t.Parallel`. A clone costs milliseconds and isolates fully.
+One container per test package, one database per test, cloned from a template. A container per test is slow. A shared database with `TRUNCATE` forbids `t.Parallel`. A template clone is fast and isolates fully.
 
-`internal/testdb` holds the helper. Its `Main` is called from every `TestMain`:
+`internal/testdb` holds the helper; its code is in `go-setup/references/testdb.md`. Its `Main` is called from every `TestMain`:
 
 ```go
 func TestMain(m *testing.M) {
@@ -26,55 +26,13 @@ func TestMain(m *testing.M) {
 }
 ```
 
-How `testdb.Main` works:
-
-1. If `TEST_DATABASE_URL` is set, it is the admin connection and no container starts. CI services and developers with a local Postgres use this.
-2. Otherwise `postgres.Run(ctx, "postgres:17-alpine", postgres.BasicWaitStrategies())` starts a container, and `testcontainers.TerminateContainer` removes it when the package finishes.
-3. It creates one template database (`tmpl_<pid>`), applies the migrations with `db.Migrate`, and closes its connections. `CREATE DATABASE ... TEMPLATE` fails while any session is connected to the template.
-4. `testdb.New(t)` runs `CREATE DATABASE "t_<pid>_<n>" TEMPLATE "tmpl_<pid>"`, returns a `*pgxpool.Pool` on it, and registers a cleanup that closes the pool and runs `DROP DATABASE ... WITH (FORCE)`.
-
-Names go through `pgx.Identifier{name}.Sanitize()`, never string concatenation of a raw value.
-
-```go
-func New(t *testing.T) *pgxpool.Pool {
-	t.Helper()
-
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
-
-	name := fmt.Sprintf("t_%d_%d", os.Getpid(), counter.Add(1))
-	admin, err := pgx.Connect(ctx, adminURL)
-	if err != nil {
-		t.Fatalf("testdb: connect admin: %v", err)
-	}
-	defer func() { _ = admin.Close(ctx) }()
-
-	create := "CREATE DATABASE " + pgx.Identifier{name}.Sanitize() + " TEMPLATE " + pgx.Identifier{tmplName}.Sanitize()
-	if _, execErr := admin.Exec(ctx, create); execErr != nil {
-		t.Fatalf("testdb: create database: %v", execErr)
-	}
-	t.Cleanup(func() {
-		cctx, ccancel := context.WithTimeout(context.Background(), 30*time.Second)
-		defer ccancel()
-		if dropErr := dropDatabase(cctx, name); dropErr != nil {
-			t.Errorf("testdb: %v", dropErr)
-		}
-	})
-
-	pool, err := pgxpool.New(ctx, urlFor(name))
-	if err != nil {
-		t.Fatalf("testdb: open pool: %v", err)
-	}
-	t.Cleanup(pool.Close)
-	return pool
-}
-```
+How it works, in short: `TEST_DATABASE_URL` selects an existing server, otherwise one `postgres:17-alpine` container starts per package. `Main` builds a template database with `db.Migrate` and closes its connections, because `CREATE DATABASE ... TEMPLATE` fails while any session is connected to the template. `testdb.New(t)` clones the template into `t_<pid>_<n>`, returns a `*pgxpool.Pool`, and registers a cleanup that closes the pool and runs `DROP DATABASE ... WITH (FORCE)`. Names go through `pgx.Identifier{name}.Sanitize()`, never string concatenation of a raw value.
 
 The module's own `Snapshot` and `Restore` do not replace this. `Restore` drops and recreates the container's main database, which cuts every other test's connections, and `Snapshot` refuses the default `postgres` database. A template clone has neither limit.
 
 `testcontainers-go` links `testify` into the test binary, so `testify` appears in `go.sum` and in `go list -deps`. Our code never imports it, and `depguard` enforces that.
 
-`go-setup` writes `internal/testdb` once, from `go-setup/references/testdb.md`. Packages call it and do not copy it.
+`go-setup` writes `internal/testdb` once. Packages call it and do not copy it.
 
 ## Time
 

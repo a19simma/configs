@@ -10,7 +10,7 @@ Sources: [Working with errors in Go 1.13](https://go.dev/blog/go1.13-errors), th
 4. **Messages are lowercase, carry no trailing punctuation and no "failed to".** The chain reads left to right: `create user: insert: duplicate key`.
 5. **A kind callers branch on is a sentinel**, declared with `errors.New` in the domain package. **A kind that carries data is a pointer type** with an `Error` method. Nothing else is exported.
 6. **Translate at the boundary.** The store turns `pgx` errors into domain errors. The API layer turns domain errors into Connect codes. Neither leaks its vocabulary inward: `domain` never imports `pgx` or `connect`.
-7. **Do not discard an error with `_`.** A deliberate discard (`defer func() { _ = admin.Close(ctx) }()`) is allowed where the failure cannot change the outcome, and the doc comment of the function says why.
+7. **Do not discard an error with `_`.** The one exception is a deferred `Close` on a connection that was only read or used for a statement whose result was already checked: `defer func() { _ = admin.Close(ctx) }()`.
 8. **`panic` is for an impossible state at setup.** A handler never panics on input.
 9. **Combine with `errors.Join`**, not a collection package. A deferred `Rollback` joins its error into the named return (`database.md`).
 
@@ -38,7 +38,7 @@ func (e *ValidationError) Error() string {
 }
 ```
 
-Exported identifiers also need doc comments (`style-and-smells.md`, Comments); they are omitted here for length.
+Doc comments are omitted here for length (`docs.md`).
 
 ## Store boundary
 

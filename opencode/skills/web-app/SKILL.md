@@ -1,6 +1,6 @@
 ---
 name: web-app
-description: The shape of a web app: one Svelte SPA in web/, built to static files and embedded in a Go or Rust backend that serves the UI and /api/ from one origin. Load before starting a web app, adding a route, API endpoint or auth to one, wiring the UI build into the backend, or when asked how the UI and backend fit together.
+description: The shape of a web app: one Svelte SPA in web/, built to static files and embedded in a Go or Rust backend that serves the UI and /api/ from one origin. Load before starting a web app, adding a route, API endpoint or auth to one, wiring the UI build into the backend, adding a `.proto` service, a critical user journey test or a post-deploy smoke test, or when asked how the UI and backend fit together.
 ---
 
 # Web app shape
@@ -53,7 +53,7 @@ The SPA build holds no `index.html`; the `200.html` fallback serves `/` and ever
 
 ## API contract
 
-With a Go backend the contract is Protobuf and Connect. The `.proto` files in `proto/` are the source. `buf generate` writes the Go server stubs and the TypeScript client types, and generated code is committed or built in CI, never hand-edited. Handlers mount under `/api/`, one pattern per service, so the JSON 404 catch-all keeps every other `/api/` path. `web/src/lib/api/` wraps the generated client: components call it and never call `fetch`, and it handles 401 and errors once. Setup, mounting, errors and the client wrapper: `references/connect.md`.
+With a Go backend the contract is Protobuf and Connect. The `.proto` files in `proto/` are the source. `buf generate` writes the Go server stubs and the TypeScript client types. Generated code is committed, CI regenerates it and fails on a diff, and nobody edits it by hand. Handlers mount under `/api/`. `web/src/lib/api/` wraps the generated client, and components never call `fetch`. Setup, mounting, errors and the wrapper: `references/connect.md`.
 
 Endpoints that are not RPC (health, file download, webhook) stay hand-written JSON, parsed in `web/src/lib/api/` through a `valibot` schema (`typescript/references/packages.md`). A generated type is never re-validated with a second schema.
 
@@ -86,4 +86,4 @@ API tests drive the backend. Playwright drives the built binary, not the Vite de
 
 ## Critical user journeys
 
-A project lists 1 to 3 critical user journeys; everything else is tested at a lower level. Each journey gets one `@cuj` Playwright test before merge, server-side event counts in production, and, for a read-only smoke test, a run after each deploy. Production runs select tests by the `@prod-safe` tag, never by excluding tags. Rules, event definitions, config and examples: `references/cuj.md`. How checks are documented and driven: `verify-harness/SKILL.md`.
+A project lists 1 to 3 critical user journeys, tested before merge and counted in production. Rules, event definitions, config and examples: `references/cuj.md`. How checks are documented and driven: `verify-harness/SKILL.md`.

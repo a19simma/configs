@@ -14,7 +14,7 @@ CI runs all of these and a failure blocks the merge:
 | Vulnerabilities | `govulncheck ./...` |
 | Generated code is fresh | `buf generate`, `sqlc generate`, then `git diff --exit-code` |
 
-`go vet` runs inside `golangci-lint` through `govet`. No `nilaway`: the user decided against it.
+`go vet` runs inside `golangci-lint` through `govet`. `nilaway` is not used.
 
 ## `.golangci.yml`
 
@@ -104,14 +104,14 @@ formatters:
 | `gosec` | injection, weak crypto, file permissions |
 | `copyloopvar`, `intrange`, `perfsprint` | outdated loop idioms and wasteful formatting |
 | `depguard` | an import of a banned package (`packages.md`, Never allowed). Extend `deny` with every row of that table that has an importable path |
-| `nolintlint` | a `//nolint` without the linter name or a reason, or one that suppresses nothing |
+| `nolintlint` | any `//nolint` directive that slips in: it must name the linter, carry a reason and suppress something, and review removes it in favour of config |
 
 ## Rules
 
-1. **Obey the lint or configure it.** A rule that is wrong for the project goes into `.golangci.yml` with the change in the commit message. `//nolint:name // reason` is the escape for one line, and `nolintlint` refuses a bare one. A bare `//nolint` also hides every other linter on that line.
+1. **Obey the lint or configure it.** A rule that is wrong for the project goes into `.golangci.yml`, with the change in the commit message. There is no in-code escape. A `//nolint` also hides every other linter on that line.
 2. **Generated code is excluded by path and by header**: `exclusions.generated: lax` plus `^gen/` and `^internal/store/sqlc/`. Paths are regular expressions, anchored.
 3. **A new linter goes in with the fix for its findings**, in one commit, never as a warning-only job.
 4. **v2 config only.** `version: "2"` is required. Options from v1 such as `check-generated` fail `golangci-lint config verify` and the lint job.
-5. **Pin the version** in `mise.toml` and in the CI action input: the same string, so a developer and CI lint with the same linters.
+5. **Pin the version** in `mise.toml` and in the CI action input: the same version, so a developer and CI lint with the same linters.
 6. **Fix a race, never exclude it.** A flaky test under `-race` is a data race until shown otherwise.
 7. **`shadow` is on.** Rename the inner variable (`execErr`, `dropErr`) rather than disabling the check.

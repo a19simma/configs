@@ -12,7 +12,7 @@ Adding an allowed module still requires:
 - A direct `require` for each module whose packages our code imports. Packages that arrive indirectly (`testify` through testcontainers) stay indirect: `depguard` fails the build if our code imports them.
 - A Go generator plugin is pinned with `go get -tool` and run as `go tool <name>`, so `go.mod` records the version. A standalone binary (`buf`, `sqlc`, `golangci-lint`) is pinned in `mise.toml` by its registry short name.
 
-Versions named in this skill were current on 2026-12-25. Check the module page before pinning.
+Check the module page for the current version before pinning.
 
 ## Standard library jobs
 
@@ -70,21 +70,21 @@ A real Postgres per test package (`references/testing.md`). It brings `testify` 
 | --- | --- |
 | `gin`, `echo`, `chi`, `gorilla/mux`, `fiber`, `httprouter`, `goji` | `net/http` `ServeMux` |
 | `gorm`, `ent`, `bun`, `xorm`, `sqlx`, `squirrel`, `goqu` | `sqlc` with `pgx` |
-| `lib/pq`, `database/sql` drivers for Postgres | `pgx/v5` |
+| `lib/pq`, `database/sql` drivers for Postgres | `pgx/v5`. `database/sql` appears once, as goose's adapter in `db/db.go` |
 | `zap`, `zerolog`, `logrus`, `glog` | `log/slog` |
 | `pkg/errors`, `go-multierror`, `eris`, `xerrors` | `fmt.Errorf` with `%w`, `errors.Join` |
 | `testify`, `gocheck`, `ginkgo`, `gomega`, `goconvey` | `testing` |
 | `go-cmp`, `go-spew`, `deep` | field comparisons, `slices.Equal`, `maps.Equal`, `proto.Equal` |
 | `gomock`, `mockery`, `counterfeiter`, `go-sqlmock` | a hand-written fake; real Postgres for the store |
 | `viper`, `envconfig`, `godotenv`, `koanf` | `os.Getenv` in `main` |
-| `cobra`, `urfave/cli`, `kingpin` | `flag` (ask for subcommands) |
+| `cobra`, `urfave/cli`, `kingpin` | `flag` |
 | `golang-migrate` | `goose` |
-| `uuid` modules | Postgres `gen_random_uuid()` and `pgtype.UUID`; ask if the application needs UUIDs in Go |
+| `uuid` modules | Postgres `gen_random_uuid()` and `pgtype.UUID` |
 | `samber/lo`, `golang-collections`, `lodash`-style helpers | the `slices`, `maps` and `cmp` packages |
 | `grpc-go` for browser-facing APIs | Connect |
 
-`depguard` in `.golangci.yml` denies the testing and error packages in our code (`references/linting.md`). `go mod graph` and review catch the rest. A transitive appearance in `go.sum` is not a violation; an import line in our code is.
+The `depguard` list that `go-setup` writes denies every importable row of this table in our code (`references/linting.md`). `go mod graph` and review catch the rest. A transitive appearance in `go.sum` is not a violation; an import line in our code is.
 
 ## Ask first
 
-Validation of messages (`protovalidate`), an HTTP client library (use `net/http` first), OpenTelemetry tracing, a job queue, a cache, a UUID package, a CLI framework. Name the job and why the standard library falls short.
+Validation of messages (`protovalidate`), an HTTP client library (use `net/http` first), OpenTelemetry tracing, a job queue, a cache, UUIDs generated in Go, a CLI with subcommands. Name the job and why the standard library falls short.

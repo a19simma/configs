@@ -35,8 +35,10 @@ Each project keeps `docs/verify.md`, linked from its `AGENTS.md`. It holds:
 - A driver creates its own fixtures and names them with a run id, so two runs do not collide and cleanup is a literal-path delete.
 - Poll for async results with a bounded loop and a clear timeout message. No bare sleeps as the assertion.
 - Tick the matching box in `handoffs/<project>-<branch>-verify.md` only from a driver run, and record the run date.
-- When a driver cannot be written because the product lacks a hook (no test identity, no API for the state), file that as a product gap: add the hook (a test-only token minting path guarded by config, an admin endpoint) instead of asking the user to click.
+- When a driver cannot be written because the product lacks a hook (no test identity, no API for the state), file that as a product gap: add the hook, absent from the production build (`web-app/references/cuj.md`, rule 7), or an admin endpoint instead of asking the user to click.
 
 ## Done when
 
 `docs/verify.md` exists, each behaviour row names a driver, and `mise run -q verify` runs every driver and exits 0 on a healthy deployment.
+
+Critical journeys and their production checks: `web-app/references/cuj.md`.

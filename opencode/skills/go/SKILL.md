@@ -18,10 +18,11 @@ Standards for the default backend of a web app (`web-app/SKILL.md`). Grounded in
 | How do I test this? | `references/testing.md` |
 | Which package for X? Is this one allowed? | `references/packages.md` |
 | What lints do I turn on? | `references/linting.md` |
+| How do I document this? What comments are allowed? | `references/docs.md` |
 
 Read only the file that answers the question. Do not preload them.
 
-**Scaffolding a new Go project:** read `go-setup/SKILL.md` and follow it. It is user-invoked, so it cannot be fired as a skill; reach it by path. There is no `go-review` skill yet: review a Go diff against the rules here, machine pass first.
+**Scaffolding a new Go project:** read `go-setup/SKILL.md` and follow it. It is user-invoked, so it cannot be fired as a skill; reach it by path. Review a Go diff against the rules here, machine pass first.
 
 The HTTP surface (serving the SPA, mounting Connect, `/api/` rules) lives in `web-app/SKILL.md` and its references, not here.
 
@@ -34,9 +35,9 @@ The HTTP surface (serving the SPA, mounting Connect, `/api/` rules) lives in `we
 5. **Interfaces belong to the consumer.** Define a small interface where it is used, return concrete types, and accept the interface. No interface with one implementation and no consumer boundary.
 6. **Make illegal states unrepresentable.** A named type for each domain concept, a typed constant set with an `exhaustive`-checked `switch` for each closed set, usable zero values. No `bool` flags that select a mode, no `string` for an enum.
 7. **SQL goes through `sqlc`, nothing builds a query string.** Real Postgres in tests, no database mocks (`references/database.md`, `references/testing.md`).
-8. **`golangci-lint run`, `gofumpt` and `go test -race` gate CI.** Obey a lint or configure it in `.golangci.yml`. `//nolint` is allowed only with the linter name and a reason, and `nolintlint` checks both.
+8. **`golangci-lint run`, `gofumpt` and `go test -race` gate CI.** Obey a lint or configure it in `.golangci.yml` (`linters.exclusions.rules`). There is no in-code escape: `nolintlint` flags any `//nolint`.
 
-Comments: godoc on every exported identifier, and no inline comments in code, tests or config (`references/style-and-smells.md`, Comments).
+Comments: godoc on every exported identifier, and no inline comments in code, tests or config (`references/docs.md`).
 
 ## Reviewing
 

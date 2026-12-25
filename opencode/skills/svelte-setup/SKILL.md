@@ -39,7 +39,7 @@ The Svelte plugin (`sveltekit({...})` or `svelte()`), `@tailwindcss/vite`, and `
 
 ### `src/lib/api/`
 
-The wrapper around the generated Connect client, per `web-app/SKILL.md`, API contract and `web-app/references/connect.md`: one module that builds the transport, maps `Unauthenticated` once and exports the typed client. Non-RPC endpoints get a function that parses the response through a `valibot` schema (`typescript/references/packages.md`). A Rust backend has hand-written JSON functions only.
+The wrapper around the generated Connect client, per `web-app/SKILL.md`, API contract and `web-app/references/connect.md`: one module that builds the transport, maps `Unauthenticated` once for unary calls and exports the typed client. Non-RPC endpoints get a function that parses the response through a `valibot` schema (`typescript/references/packages.md`). A Rust backend has hand-written JSON functions only.
 
 ### `src/app.css`
 

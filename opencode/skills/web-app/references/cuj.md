@@ -13,7 +13,7 @@ A critical user journey (CUJ) is "a sequence of tasks that is a core part of a g
 5. No scheduled browser runs in production by default. With few users, read the individual failures. No error-ratio paging: 10 requests an hour makes one failure a 10% error rate ([SRE workbook, Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/)).
 6. Production runs the tests tagged `@prod-safe`, selected with `--grep @prod-safe`. Never select by excluding tags: an untagged test must never reach production.
 7. The binary ships no test-only login route. A runtime flag is not enough ([CWE-489](https://cwe.mitre.org/data/definitions/489.html), active debug code).
-8. Production runs keep traces, screenshots, video and HTML reports off. A trace stores login cookies ([Playwright issue 19992](https://github.com/microsoft/playwright/issues/19992)), and Playwright 1.66 has no trace redaction. Never upload `storageState`.
+8. Production runs keep traces, screenshots, video and HTML reports off. A trace stores login cookies ([Playwright issue 19992](https://github.com/microsoft/playwright/issues/19992)), and the Playwright 1.66 release notes list no trace redaction (checked by search, not a full read). Never upload `storageState`.
 
 ## Journey events
 
@@ -62,7 +62,7 @@ test('site is up', { tag: '@prod-safe' }, async ({ page, request }) => {
 });
 ```
 
-The `/api/ping` and `/api/login` paths are placeholders. The test passes only if a rendered page, an API answer and the login redirect all work.
+The `/api/ping` and `/api/login` paths are placeholders.
 
 A failed smoke test notifies, and you revert in Git. An Argo CD PostSync hook runs after the resources are Healthy, so the new version is already serving. The hook is a notification, not a gate. Rollback is not available on an app with automated sync unless rollback-aware sync is on; check the current Argo CD docs before relying on either.
 
@@ -75,7 +75,7 @@ Tag a journey `@prod-safe` only when every precondition holds:
 3. The test touches only data it created. Each record carries a run id, and the test sweeps stale records at the start: cleanup at the end does not run after a crash.
 4. One real login through the UI per run, then `storageState` reused within the run. No password grant: RFC 9700 says it "MUST NOT be used" ([RFC 9700](https://datatracker.ietf.org/doc/html/rfc9700#section-2.4)).
 5. Credentials live in the secret store (`secrets` skill), reach only the test job, and rotate on a schedule and after any leak.
-6. A retry is allowed once in production and is recorded. Before merge there are none, so flakes stay visible.
+6. A retry is allowed once in production, the read-only smoke test included, and is recorded. Before merge there are none, so flakes stay visible.
 
 ## Config
 
@@ -96,7 +96,7 @@ export default defineConfig({
       name: 'local',
       grep: /@cuj/,
       retries: 0,
-      webServer: { command: './bin/app', url: `${local}/healthz`, reuseExistingServer: !process.env.CI },
+      webServer: { command: './bin/app', url: `${local}/api/ping`, reuseExistingServer: !process.env.CI },
       use: { ...devices['Desktop Chrome'], baseURL: local, trace: 'retain-on-failure' },
     },
     {

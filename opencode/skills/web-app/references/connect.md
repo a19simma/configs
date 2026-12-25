@@ -43,9 +43,9 @@ go get -tool google.golang.org/protobuf/cmd/protoc-gen-go
 go get -tool connectrpc.com/connect/v2/cmd/protoc-gen-connect-go
 ```
 
-`buf` runs from `mise.toml`, and `buf generate` needs `node` on `PATH` for the `protoc-gen-es` plugin. CI runs `buf lint`, `buf breaking --against '.git#branch=main'`, and `buf generate` followed by `git diff --exit-code`, so stale generated code fails the build. Committed generated code keeps `go build` independent of `buf`.
+`buf` runs from `mise.toml`, and `buf generate` needs `node` on `PATH` for the `protoc-gen-es` plugin. CI runs `buf lint`, `buf breaking --against '.git#branch=<default-branch>'`, and `buf generate` followed by `git diff --exit-code`, so stale generated code fails the build. Committed generated code keeps `go build` independent of `buf`.
 
-The v1 `connectrpc.com/connect` import path and `protoc-gen-connect-es` are gone from this shape: v2 generates the Go stubs with `protoc-gen-connect-go` and the TypeScript descriptors with `protoc-gen-es` alone.
+This shape uses connect-go v2 (`connectrpc.com/connect/v2`, not the v1 path) and Connect-ES v2, where `protoc-gen-es` alone emits the TypeScript service descriptors and `protoc-gen-connect-es` is not used ([Connect-ES migration notes](https://github.com/connectrpc/connect-es/blob/main/MIGRATING.md), read from source, not the rendered docs).
 
 ## Mounting under `/api/`
 
@@ -68,7 +68,7 @@ func newHandler(spa http.Handler) http.Handler {
 }
 ```
 
-`notFound`, `health` and `spa` are the handlers from `references/go.md`. Register `/` without a method: `GET /` beside `/api/` panics at startup, because `/api/` matches more methods but has the more specific path (`/` with `/api/` is fine).
+`spa` is `spa(web.FS())` from `references/go.md`. `notFound` and `health` are the JSON helpers beside it: a handler that calls `writeJSON` with a 404 and with `{"status":"ok"}`. Register `/` without a method: `GET /` beside `/api/` panics at startup, because `/api/` matches more methods but has the more specific path (`/` with `/api/` is fine).
 
 Results against this handler:
 
@@ -86,10 +86,10 @@ Clients treat the Connect `code`, not the HTTP status, as the error kind.
 
 1. Return errors built with `connect.NewError(code, message)`. Any other error reaches the client as `CodeUnknown` with no message, so an internal error never leaks its text. Map domain errors to codes in one function.
 2. Authentication is a `connect.ServerInterceptor` passed to `connect.NewServer`; it applies to every service. It reads headers through `connect.CallInfoForServerContext(ctx)`.
-3. Wrap the outer handler in `http.NewCrossOriginProtection().Handler(...)`. It rejects a cross-origin state-changing request, as judged by `Sec-Fetch-Site` and `Origin`, with 403, and passes safe methods through. This is the Origin check of `web-app/SKILL.md`, Security rules. Never put a side effect behind `NO_SIDE_EFFECTS`: GET is the one request a cross-site page can send without a preflight.
+3. Wrap the outer handler in `http.NewCrossOriginProtection().Handler(...)`. It rejects a cross-origin state-changing request, as judged by `Sec-Fetch-Site` and `Origin`, with 403, and passes safe methods through. That is the `Origin` half of `web-app/SKILL.md`, Security rules, rule 3. The custom-header half is a separate check: `connecthttp.WithRequireConnectProtocolHeader()` exists in v2.2.0 and makes a handler require `Connect-Protocol-Version`, but it was not tested here. Never put a side effect behind `NO_SIDE_EFFECTS`: `CrossOriginProtection` passes safe methods through, so a cross-site GET reaches the handler.
 4. Leave `ReadTimeout` and `WriteTimeout` unset on a server with streaming RPCs: they bound the whole stream. Set `ReadHeaderTimeout`, and use per-handler `context.WithTimeout` for deadlines.
 5. A middleware that wraps `http.ResponseWriter` must implement `http.Flusher` itself. Connect asserts the writer directly: `Unwrap() http.ResponseWriter` is not consulted, and a wrapper with only `Unwrap` makes every server stream fail with `internal: ... does not implement http.Flusher`. Unary calls work either way, so a missing `Flush` shows up late.
-6. Set `connecthttp.WithReadMaxBytes` before the server faces untrusted clients: Connect has no default message size limit.
+6. `connecthttp.WithReadMaxBytes` limits each message; the v2.2.0 default is 4 MiB (from the option's doc comment, not tested). Lower it for endpoints that take small messages, and add `http.MaxBytesHandler` for the whole request body.
 7. Compare messages with `proto.Equal`. After a marshal round trip `reflect.DeepEqual` is false and `proto.Equal` is true, and `==` compares pointers.
 
 Bidirectional streaming needs HTTP/2, and an HTTP/1 request gets 505. Prefer unary and server-streaming RPCs for a browser client.

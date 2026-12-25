@@ -1,8 +1,8 @@
 # `internal/testdb`
 
-The Postgres test helper from `go/references/testing.md`: one container per test package, one database per test, cloned from a template that `db.Migrate` built. Write it whole to `internal/testdb/testdb.go`, replacing `example.com/app` with the module path. Compiled, linted and run with `go test -race` against `postgres:17-alpine` on Go 1.27.0, testcontainers-go v0.45.0 and pgx v5.14.0.
+The Postgres test helper from `go/references/testing.md`: one container per test package, one database per test, cloned from a template that `db.Migrate` built. Write it whole to `internal/testdb/testdb.go`, replacing `example.com/app` with the module path.
 
-The `TEST_DATABASE_URL` branch (no container) is written to the same shape but has not been run: no local Postgres was available when it was checked. Run it once against a local server before relying on it.
+The package-level variables are accepted here: they hold state that `TestMain` sets once before any test runs.
 
 ```go
 // Package testdb gives each test its own PostgreSQL database cloned from a template.
