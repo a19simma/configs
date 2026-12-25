@@ -34,7 +34,7 @@ This skill sits on top of `typescript/SKILL.md`, which owns types, module layout
    > Source: [svelte.dev](https://svelte.dev/docs/svelte/what-are-runes)
 
 3. **`$derived` for anything computed. `$effect` only for leaving Svelte.** An effect that sets state is a `$derived` written wrong until proven otherwise. Effects exist "for things like calling third-party libraries, drawing on `<canvas>` elements, or making network requests". Synchronising one piece of state to another is not on that list. See `references/runes.md`.
-4. **Mutations go through the typed API client.** Disable the control while pending, show the error, then refresh the affected data. A component never calls `fetch`.
+4. **Mutations go through the API client in `web/src/lib/api/`** (the generated Connect client, wrapped: `web-app/SKILL.md`, API contract). Disable the control while pending, show the error, then refresh the affected data. A component never calls `fetch`.
 5. **Props are typed and read-only.** `let { x }: Props = $props()` with an explicit `interface Props`. A child never mutates a prop; it calls a callback, or the parent uses `$bindable` deliberately.
 6. **Styles are scoped `<style>` or Tailwind utilities.** Global CSS lives only in the app-level stylesheet. `:global` appears only inside a boundary component (e.g. one wrapping `{@html}` output) whose `@component` doc states the boundary.
 7. **`svelte-check --fail-on-warnings` gates CI**, beside `tsc --noEmit`. `tsc` cannot see inside `.svelte` files.

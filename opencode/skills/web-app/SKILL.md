@@ -24,7 +24,10 @@ This skill owns each choice. Other skills point here. Change one row to change i
 ```
 go.mod or Cargo.toml
 main.go, internal/ or src/
-web/            Svelte app; builds to web/build
+proto/          .proto files, the API source (Go backend)
+gen/            generated Go code, committed
+web/            Svelte app; builds to web/build; web/src/gen is generated, committed
+buf.yaml, buf.gen.yaml
 mise.toml       dev, build, test, live
 Dockerfile      one image, multi-stage: UI, then backend
 ```
@@ -50,7 +53,11 @@ The SPA build holds no `index.html`; the `200.html` fallback serves `/` and ever
 
 ## API contract
 
-One typed client module in `web/src/lib/api/`. Components call it and never call `fetch`. It parses every response through a `valibot` schema, and handles 401 and error shapes in one place.
+With a Go backend the contract is Protobuf and Connect. The `.proto` files in `proto/` are the source. `buf generate` writes the Go server stubs and the TypeScript client types, and generated code is committed or built in CI, never hand-edited. Handlers mount under `/api/`, one pattern per service, so the JSON 404 catch-all keeps every other `/api/` path. `web/src/lib/api/` wraps the generated client: components call it and never call `fetch`, and it handles 401 and errors once. Setup, mounting, errors and the client wrapper: `references/connect.md`.
+
+Endpoints that are not RPC (health, file download, webhook) stay hand-written JSON, parsed in `web/src/lib/api/` through a `valibot` schema (`typescript/references/packages.md`). A generated type is never re-validated with a second schema.
+
+With a Rust backend there is no sanctioned Connect server. The contract is hand-written JSON, every response parsed through a `valibot` schema in `web/src/lib/api/`. Adopting Connect on Rust needs approval and an ADR.
 
 ## Development
 
