@@ -1,12 +1,12 @@
 ---
 disable-model-invocation: true
 name: svelte-setup
-description: Scaffold a new Svelte or SvelteKit project from the svelte skill: short interview, then svelte.config.js, adapter, Tailwind, app.d.ts, hooks, the lib/server boundary and CI.
+description: Scaffold the Svelte SPA in web/ from the svelte skill: short interview, then the adapter-static or plain Vite config, Tailwind, the root layout, the typed API client, the dev proxy and CI. A SvelteKit server needs approval.
 ---
 
 # Svelte Project Setup
 
-Interview, then write the configuration. Rules come from the `svelte` skill. Read `svelte/references/sveltekit.md`, `svelte/references/state.md`, and `svelte/references/styling.md` before writing anything.
+Interview, then write the configuration. Rules come from the `svelte` skill; the app shape (one binary, backend serves the UI) comes from `web-app/SKILL.md`. Read `web-app/SKILL.md`, `svelte/references/sveltekit.md`, `svelte/references/state.md`, and `svelte/references/styling.md` before writing anything.
 
 **Run `typescript-setup` first.** It owns `tsconfig`, ESLint, Prettier, the dependency gate, and CI. This skill adds the Svelte layer on top and assumes those exist. If they do not, stop and do that first.
 
@@ -16,37 +16,30 @@ Ask only what changes the output. Skip a question whose answer is already visibl
 
 | Question | Changes |
 | --- | --- |
-| App or component library? | `@sveltejs/adapter-node` and a route tree, or `@sveltejs/package` and an `exports` surface |
-| Deploy target: our own Node host, or a platform? | which adapter; `adapter-node` is the default and the only one on the allowlist |
-| Auth: session, token, or none yet? | whether `hooks.server.ts` and the `locals` types in `app.d.ts` get written now |
-| Datastore or backend RPC? | what goes behind `$lib/server/`; whether `@connectrpc/connect` appears |
-| Mostly static, or dynamic per user? | `prerender` defaults in the root layout |
+| App or component library? | the SPA in `web/` below, or `@sveltejs/package` and an `exports` surface |
+| Backend: Go, or Rust? | the dev proxy target and the API client base. Go is the default; Rust needs one of the two reasons in `web-app/SKILL.md`, recorded in the project |
+| One or two screens, or more? | plain Vite, or SvelteKit with `adapter-static` (`web-app/SKILL.md`, UI framework) |
+| Auth: session cookie, or none yet? | whether the API client's 401 handling and a sign-in route are written now |
 
-Defaults when the user says "just pick": app, `adapter-node`, session auth stubbed in `hooks.server.ts`, Tailwind, dynamic.
+A standalone SvelteKit server needs the user's approval and an ADR (`web-app/SKILL.md`). Without both, do not scaffold one.
+
+Defaults when the user says "just pick": app, Go backend, SvelteKit with `adapter-static`, session cookie, Tailwind.
 
 ## 2. Write
 
-State the file list before writing, then write them.
+State the file list before writing, then write them. All paths are under `web/`.
 
-### `svelte.config.js`
+### Config
 
-`vitePreprocess`, the chosen adapter, and nothing speculative. No preprocessor for CSS. Tailwind plus scoped `<style>` is the whole styling story, per `svelte/references/styling.md`.
+SvelteKit 3: the `sveltekit({...})` call in `vite.config.ts` carries `@sveltejs/adapter-static` with `fallback: '200.html'` and nothing speculative; there is no `svelte.config.js`. `src/routes/+layout.ts` sets `ssr = false`, and `package.json` `imports` maps `#lib/*` to `./src/lib/*`. The exact options are in `svelte/references/sveltekit.md`. Plain Vite: `@sveltejs/vite-plugin-svelte` and a router chosen with the user. No preprocessor for CSS. Tailwind plus scoped `<style>` is the whole styling story, per `svelte/references/styling.md`.
 
 ### `vite.config.ts`
 
-`sveltekit()` and `@tailwindcss/vite`. Vitest config lives here: a `client` project with the `browser`/jsdom environment matching `*.svelte.test.ts`, and a `server` project for plain `.test.ts`. The split exists because component tests need a DOM and `load`/action tests do not.
+The Svelte plugin (`sveltekit({...})` or `svelte()`), `@tailwindcss/vite`, and `server.proxy` sending `/api` to the backend, per `web-app/SKILL.md`, Development. Vitest config lives here: a `client` project with the `browser`/jsdom environment matching `*.svelte.test.ts`, and a `server` project for plain `.test.ts`. The split exists because component tests need a DOM and logic tests do not.
 
-### `src/app.d.ts`
+### `src/lib/api/`
 
-The `App.Locals` interface, typed with the request-scoped capabilities `hooks.server.ts` will attach. Write it at setup even if it starts nearly empty. It is the contract every `load` and action reads through, and the alternative people reach for when it is missing is a module singleton.
-
-### `src/hooks.server.ts`
-
-`handle` resolving the session once and populating `event.locals`. `handleError` logging the cause chain and returning a message safe to render. Both stubbed is fine; the shape is what matters.
-
-### `src/lib/server/`
-
-Create the directory with a `.gitkeep` or the first real module, and state its purpose in the setup report: every credentialed client, database handle, and secret-reading module lives here, and SvelteKit fails the build if client code imports it. This is the one boundary the compiler enforces for you, so put server-only modules there from the first commit.
+The typed API client, per `web-app/SKILL.md`, API contract: one module, a typed function per endpoint, 401 and error shapes handled once. Responses are parsed with `valibot`, not asserted.
 
 ### `src/app.css`
 
@@ -66,16 +59,17 @@ Add to the workflow `typescript-setup` wrote:
 
 ```yaml
 - run: pnpm exec svelte-check --fail-on-warnings
+- run: "! git ls-files 'src/**/+*.server.*' 'src/**/+server.*' 'src/hooks.server.*' | grep ."
 ```
 
-`--fail-on-warnings` is the point: the a11y warnings are merge blockers, and without the flag they scroll past.
+`--fail-on-warnings` is the point: the a11y warnings are merge blockers, and without the flag they scroll past. The second step fails on a leftover server route: with `fallback` set, the adapter skips its check for routes it cannot prerender, so the build does not catch one.
 
 ## 3. Report
 
 List what was written, then state explicitly:
-- that `$lib/server/` is the enforced boundary and what belongs there;
-- that state placement follows the ladder in `state.md`, and that module-scope mutable state in `.svelte.ts` is banned on the server;
-- that mutations go through form actions, not `fetch` in a handler;
+- that the backend owns auth, validation and secrets, and the bundle holds none;
+- that state placement follows the ladder in `state.md`;
+- that mutations go through the API client, never `fetch` in a component;
 - anything the interview deferred.
 
 ## Existing projects

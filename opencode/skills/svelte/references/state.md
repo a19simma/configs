@@ -10,16 +10,18 @@ Put state at the lowest rung that works. Every rung up costs traceability.
 | --- | --- | --- |
 | 1 | `$state` in the component | Only this component cares |
 | 2 | Props down, callbacks up | A parent and its children care |
-| 3 | A `.svelte.ts` module, instantiated per use | Several unrelated components share a concern, client-only |
-| 4 | `setContext` / `getContext` | Shared down a subtree, and must be per-request-safe |
+| 3 | A `.svelte.ts` module, instantiated per use | Several unrelated components share a concern |
+| 4 | `setContext` / `getContext` | Shared down a subtree; required when SSR runs on a server |
 | 5 | The URL | It should survive reload, be shareable, and go in history |
-| 6 | Server (`load` return, database) | It outlives the tab |
+| 6 | Backend, through the API client | It outlives the tab |
 
 Rung 5 is underused. Filters, tabs, pagination, and search terms belong in the query string, where the back button works for free and no state synchronisation code exists at all.
 
 ## The server-safety rule
 
-This is the one that causes incidents.
+Applies only where SvelteKit renders on a server (see `sveltekit.md`, "Approved server deployments"). In an SPA a module-level `$state` belongs to one browser tab and is safe; use a module singleton for a shared concern, and context when a subtree needs its own instance.
+
+On a server, this is the one that causes incidents.
 
 > "Browsers are _stateful_ — state is stored in memory as the user interacts with the application. Servers, on the other hand, are _stateless_"
 > Source: [SvelteKit docs](https://svelte.dev/docs/kit/state-management)
@@ -75,7 +77,7 @@ Called in `+layout.svelte`, consumed anywhere below. State is created per compon
 
 ## `load` functions are pure
 
-The docs are direct: do not write to stores or global state inside `load`, even when it seems convenient. Return the data.
+In an SPA, `load` may call the API client and must not write state. On a server, the docs are direct: do not write to stores or global state inside `load`, even when it seems convenient. Return the data.
 
 **Smell:** on the server this writes into shared state; on the client it races navigation.
 

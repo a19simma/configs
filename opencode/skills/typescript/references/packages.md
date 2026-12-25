@@ -61,9 +61,9 @@ The UI framework and application framework. See `svelte/SKILL.md` for the rules 
 
 Type-checks `.svelte` files, which `tsc` cannot. Runs in CI beside `tsc --noEmit`, not instead of it.
 
-### `@sveltejs/adapter-node`
+### `@sveltejs/adapter-static`
 
-The deployment adapter. A different adapter needs approval, because it changes the runtime contract of every server `load` and form action.
+The default adapter: it builds the SPA that the backend embeds (`web-app/SKILL.md`). `@sveltejs/adapter-node` and every other adapter need approval and an ADR, because they put a Node process in production and change the runtime contract of every server `load` and form action.
 
 ### `tailwindcss` + `@tailwindcss/vite`
 
@@ -82,7 +82,7 @@ The wire format and RPC client. **Rule:** the schema is the boundary parser: gen
 
 ### Schema validation for everything not covered by protobuf
 
-`valibot` is the sanctioned choice, for exactly three jobs: parsing `process.env` into a typed config object at startup, parsing form input in SvelteKit actions, and parsing third-party HTTP responses.
+`valibot` is the sanctioned choice, for exactly three jobs: parsing `process.env` into a typed config object at startup, parsing form input, and parsing third-party HTTP responses.
 
 **Why:** its API is a set of independent functions rather than a method chain, so a bundler keeps only the validators actually used. Schemas that ship to the browser (form validation in particular) cost a fraction of the chained-builder alternative.
 
@@ -126,7 +126,7 @@ The wire format and RPC client. **Rule:** the schema is the boundary parser: gen
 | `cypress`, `puppeteer`, `selenium-webdriver` | Playwright, monoculture |
 | `redux`, `zustand`, `mobx`, `xstate`, `pinia` | Runes are the state model. See `svelte/references/state.md` |
 | `styled-components`, `emotion`, `sass`, `less`, `stylus` | Tailwind plus scoped `<style>` |
-| `express`, `fastify`, `koa`, `hono` | SvelteKit owns the HTTP surface. A second server framework in the same deployable needs express permission |
+| `express`, `fastify`, `koa`, `hono` | The Go or Rust backend owns the HTTP surface (`web-app/SKILL.md`). A Node server framework needs express permission |
 | `dotenv` | Node loads `.env` natively (`--env-file`), and Vite loads it in dev |
 | `uuid` | `crypto.randomUUID()` |
 | `classnames`, `clsx` | A four-line `cn` helper, or Tailwind's own composition |

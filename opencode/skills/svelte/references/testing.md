@@ -57,7 +57,11 @@ it("emits the selected id", async () => {
 - Assert on rendered output and on callback props. Never on internal state.
 - Real browser mode (Vitest browser mode or Playwright component tests) for anything involving layout, focus management, or scroll. jsdom will happily lie about all three.
 
-## SvelteKit
+## SPA
+
+Fake the API client in component tests: an in-memory object with the client's type, passed through context or a prop. Test auth and validation in the backend, where they are enforced, not in the UI. Playwright drives the built binary (`web-app/SKILL.md`, Verification).
+
+## SvelteKit server
 
 | Unit | How |
 | --- | --- |
@@ -74,7 +78,7 @@ Mock at your own boundary (the `locals` interface), not at `fetch`. An in-memory
 
 Playwright, on the critical paths only: sign-in, the money path, the destructive action. Everything else is cheaper and more precise one layer down.
 
-Test the no-JavaScript path for form actions at least once. Progressive enhancement that nobody verified is a claim, not a feature.
+On a SvelteKit server, test the no-JavaScript path for form actions at least once. Progressive enhancement that nobody verified is a claim, not a feature. An SPA has no such path.
 
 ## What not to test
 
