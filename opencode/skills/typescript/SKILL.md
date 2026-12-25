@@ -23,7 +23,7 @@ Grounded in the [TypeScript Handbook](https://www.typescriptlang.org/docs/handbo
 
 Read only the file that answers the question. Do not preload them.
 
-Writing Svelte components: read `svelte/SKILL.md` as well. It owns runes, reactivity, and the SvelteKit server/client boundary; this skill owns everything underneath.
+Writing Svelte components: read `svelte/SKILL.md` as well. It owns runes, reactivity, and state placement, and points at `web-app/SKILL.md` for the default SPA shape; this skill owns everything underneath.
 
 ## Non-negotiables
 

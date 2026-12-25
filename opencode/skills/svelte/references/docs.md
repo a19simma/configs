@@ -11,7 +11,7 @@ The `<script lang="ts">` and `<script module>` blocks and every `.svelte.ts` fil
 | `<!-- @component … -->` | Doc comment. One per component that is used outside its own route |
 | `/** … */` on `interface Props` fields and on symbols in `<script>` or `<script module>` | Doc comment, per `typescript/references/docs.md` |
 | Any other `<!-- -->`, `//` or `/* */` | Banned, CSS included |
-| `<!-- svelte-ignore … -->` | Banned. Drop the warning by its code in `compilerOptions.warningFilter` in `svelte.config.js` |
+| `<!-- svelte-ignore … -->` | Banned. Drop the warning by its code in `compilerOptions.warningFilter` in the `sveltekit({...})` call in `vite.config.ts` |
 
 ## Component doc
 

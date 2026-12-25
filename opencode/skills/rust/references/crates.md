@@ -133,6 +133,16 @@ let bytes = axum::body::to_bytes(response.into_body(), usize::MAX).await?;
 
 This is the pattern from [axum's own testing example](https://github.com/tokio-rs/axum/blob/main/examples/testing/src/main.rs): *"`Router` implements `tower::Service<Request<Body>>` so we can call it like any tower service, no need to run an HTTP server."* Use `axum::body::to_bytes` rather than adding `http-body-util`, which that example pulls in. Where the socket itself matters (TLS, streaming, timeouts), bind a `TcpListener` on port 0, `tokio::spawn` the server, and drive it with `reqwest`.
 
+### `rust-embed` with `mime-guess`: bundled UI
+
+**Rule:** allowed for one job: embedding the built Svelte UI in a web app (`web-app/SKILL.md`). Enable the `mime-guess` feature. The handler in `web-app/references/rust.md` writes the cache headers and the SPA fallback. Debug builds read `web/build` from disk, so a UI rebuild shows without recompiling; release builds embed it.
+
+**Why:** one binary serves the UI and the API, and the UI and API versions cannot drift apart.
+
+**Not allowed:** `include_dir` (no MIME types, no compression, last release June 2024). `tower-http`'s `ServeDir` stays allowed for files that live outside the binary.
+
+**Risk:** the crate calls itself passively maintained, though it had five releases in 2026. Revisit if releases stop.
+
 ### `tonic`: gRPC
 
 > "a gRPC over HTTP/2 implementation focused on high performance, interoperability, and flexibility"

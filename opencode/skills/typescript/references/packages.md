@@ -61,9 +61,9 @@ The UI framework and application framework. See `svelte/SKILL.md` for the rules 
 
 Type-checks `.svelte` files, which `tsc` cannot. Runs in CI beside `tsc --noEmit`, not instead of it.
 
-### `@sveltejs/adapter-node`
+### `@sveltejs/adapter-static`
 
-The deployment adapter. A different adapter needs approval, because it changes the runtime contract of every server `load` and form action.
+The default adapter: it builds the SPA that the backend embeds (`web-app/SKILL.md`). `@sveltejs/adapter-node` and every other adapter need approval and an ADR, because they put a Node process in production and change the runtime contract of every server `load` and form action.
 
 ### `tailwindcss` + `@tailwindcss/vite`
 
@@ -74,15 +74,15 @@ The deployment adapter. A different adapter needs approval, because it changes t
 
 ## RPC and data
 
-### `@bufbuild/protobuf` + `@connectrpc/connect` (+ `@connectrpc/connect-node`)
+### `@bufbuild/protobuf` + `@connectrpc/connect` (+ `@connectrpc/connect-web`, `@bufbuild/protoc-gen-es`)
 
-The wire format and RPC client. **Rule:** the schema is the boundary parser: generated message types are the only sanctioned way to type a response from our own services. Do not re-validate a generated type with a second schema library, and do not hand-write an interface that mirrors a `.proto`.
+The wire format and RPC client, and the contract between the Svelte SPA and a Go backend (`web-app/SKILL.md`, API contract). In the browser the transport is `@connectrpc/connect-web`; `connect-node` is for Node servers only. `protoc-gen-es` generates the code (`web-app/references/connect.md`). **Rule:** the schema is the boundary parser: generated message types are the only sanctioned way to type a response from our own services. Do not re-validate a generated type with a second schema library, and do not hand-write an interface that mirrors a `.proto`.
 
 `axios`, `superagent`, `got`, `ky`, and `node-fetch` are **banned**. For anything outside Connect, use the platform `fetch`, and parse the response as below.
 
 ### Schema validation for everything not covered by protobuf
 
-`valibot` is the sanctioned choice, for exactly three jobs: parsing `process.env` into a typed config object at startup, parsing form input in SvelteKit actions, and parsing third-party HTTP responses.
+`valibot` is the sanctioned choice, for exactly four jobs: parsing `process.env` into a typed config object at startup, parsing form input, parsing the responses of the app's own non-RPC backend endpoints (RPC responses are generated types, above), and parsing third-party HTTP responses.
 
 **Why:** its API is a set of independent functions rather than a method chain, so a bundler keeps only the validators actually used. Schemas that ship to the browser (form validation in particular) cost a fraction of the chained-builder alternative.
 
@@ -126,7 +126,7 @@ The wire format and RPC client. **Rule:** the schema is the boundary parser: gen
 | `cypress`, `puppeteer`, `selenium-webdriver` | Playwright, monoculture |
 | `redux`, `zustand`, `mobx`, `xstate`, `pinia` | Runes are the state model. See `svelte/references/state.md` |
 | `styled-components`, `emotion`, `sass`, `less`, `stylus` | Tailwind plus scoped `<style>` |
-| `express`, `fastify`, `koa`, `hono` | SvelteKit owns the HTTP surface. A second server framework in the same deployable needs express permission |
+| `express`, `fastify`, `koa`, `hono` | The Go or Rust backend owns the HTTP surface (`web-app/SKILL.md`). A Node server framework needs express permission |
 | `dotenv` | Node loads `.env` natively (`--env-file`), and Vite loads it in dev |
 | `uuid` | `crypto.randomUUID()` |
 | `classnames`, `clsx` | A four-line `cn` helper, or Tailwind's own composition |

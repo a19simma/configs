@@ -1,6 +1,36 @@
 # SvelteKit
 
-Sources: [Routing](https://svelte.dev/docs/kit/routing), [Loading data](https://svelte.dev/docs/kit/load), [Form actions](https://svelte.dev/docs/kit/form-actions), [Server-only modules](https://svelte.dev/docs/kit/server-only-modules), [Errors](https://svelte.dev/docs/kit/errors).
+Sources: [Single-page apps](https://svelte.dev/docs/kit/single-page-apps), [Routing](https://svelte.dev/docs/kit/routing), [Loading data](https://svelte.dev/docs/kit/load), [Form actions](https://svelte.dev/docs/kit/form-actions), [Server-only modules](https://svelte.dev/docs/kit/server-only-modules), [Errors](https://svelte.dev/docs/kit/errors), [Migrating to SvelteKit 3](https://svelte.dev/docs/kit/migrating-to-sveltekit-3).
+
+## SPA
+
+The default app. `web-app/SKILL.md` owns the shape and the choice of SvelteKit over plain Vite; this section is the SvelteKit configuration.
+
+**`vite.config.ts`:**
+
+```js
+import adapter from '@sveltejs/adapter-static';
+import { sveltekit } from '@sveltejs/kit/vite';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+	plugins: [sveltekit({ adapter: adapter({ fallback: '200.html' }) })]
+});
+```
+
+**`src/routes/+layout.ts`:** `export const ssr = false;`
+
+- SvelteKit 3 takes every option in the `sveltekit({...})` call: `adapter`, `alias`, `compilerOptions`. `svelte.config.js` is no longer supported. Check any older example for it.
+- `$lib` is removed. Map `#lib/*` to `./src/lib/*` under `imports` in `package.json` and import `#lib/api/client`.
+- The build holds no `index.html`: the fallback `200.html` serves `/` and every route. With `prerender` on, pages land as `about.html`.
+- With `fallback` set, the adapter skips its check for routes it cannot prerender, so the build does not catch a leftover server route. `svelte-setup` adds a CI step that does.
+- `load` runs in the browser. It calls the API client, returns data, and writes no state (`state.md`, "`load` functions are pure").
+
+**An SPA loses:** `+page.server.*` and `+layout.server.*` loads, form actions, `+server.*` endpoints, `hooks.server.*`, and the remote `query`, `form` and `command` functions. Everything on that list moves to the backend. Mutations go through the API client (the API-client rule in `svelte/SKILL.md`).
+
+## Approved server deployments
+
+`adapter-node` only, with the user's approval and an ADR (`web-app/SKILL.md`). Everything below applies to it, not to the SPA.
 
 ## The file table
 

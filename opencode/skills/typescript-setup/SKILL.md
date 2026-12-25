@@ -8,7 +8,7 @@ description: Scaffold a new TypeScript project from the typescript skill: short 
 
 Interview, then write the configuration. Rules come from the `typescript` skill. Read `typescript/references/packages.md` and `typescript/references/linting.md` before writing anything, and copy their current content rather than the examples in this file, which may lag.
 
-For a SvelteKit app, run this first and `svelte-setup` after. This one owns the compiler, the linter, and the dependency gate; that one owns everything Svelte.
+For a Svelte app, run this first and `svelte-setup` after. This one owns the compiler, the linter, and the dependency gate; that one owns everything Svelte.
 
 ## 1. Interview
 
@@ -16,7 +16,7 @@ Ask only what changes the output. Skip a question whose answer is already visibl
 
 | Question | Changes |
 | --- | --- |
-| Shape: library, Node service, SvelteKit app, CLI? | which allowlist profile applies; `lib` and `module` targets; whether `@sveltejs/kit` appears |
+| Shape: library, Svelte SPA in `web/`, Node service, CLI? | which allowlist profile applies; `lib` and `module` targets; whether `@sveltejs/kit` appears. A Svelte SPA gets `dom` in scope, and the Node service profile does not apply (`web-app/SKILL.md`) |
 | Single package or workspace? | root `tsconfig` with project references and a `packages/*` layout, or one flat config |
 | Runtime: Node version, or browser too? | `lib`, `target`, `types`, whether `dom` is in scope |
 | Published to npm, or internal? | the `exports` field, `declaration`, `"private": true`, whether API surface gets a doc gate |
@@ -65,7 +65,7 @@ The five-command gate from `typescript/references/linting.md`:
 - run: pnpm exec vitest run
 ```
 
-Add `pnpm exec svelte-check --fail-on-warnings` for a SvelteKit app, `pnpm audit --audit-level=high`, and a dependency-diff step that fails when `package.json` gains a dependency the allowlist does not cover. The allowlist is only a rule until something checks it on every PR.
+Add `pnpm exec svelte-check --fail-on-warnings` for a Svelte app, `pnpm audit --audit-level=high`, and a dependency-diff step that fails when `package.json` gains a dependency the allowlist does not cover. The allowlist is only a rule until something checks it on every PR.
 
 ### Dependency notes
 

@@ -14,7 +14,7 @@ Ask only what changes the output. Skip a question whose answer is already visibl
 
 | Question | Changes |
 | --- | --- |
-| Shape: CLI, web service, library, desktop/TUI? | which profile's crates go in `Cargo.toml`; whether `clap`/`axum`/`tauri` appear |
+| Shape: CLI, web service, web app with bundled UI, library, desktop/TUI? | which profile's crates go in `Cargo.toml`; whether `clap`/`axum`/`tauri`/`rust-embed` appear. Web app with bundled UI applies the web service profile plus the section below |
 | Single crate or workspace? | `[workspace]` + `[workspace.dependencies]` + `[workspace.lints]`, or plain `[package]` |
 | Datastore? | `sqlx` with which engine feature; whether CI needs `DATABASE_URL` or a committed `.sqlx/` cache |
 | Published to crates.io, or internal? | `publish = false` on internal crates, `#[non_exhaustive]` strictness, `cargo-semver-checks` in CI |
@@ -27,6 +27,15 @@ Defaults when the user says "just pick": single crate, latest stable, internal, 
 ## 2. Write
 
 Every project gets all of these. State the file list before writing, then write them.
+
+### Web app with bundled UI
+
+Only for this shape, and only when Rust is the chosen backend (`web-app/SKILL.md`: the project records why Rust, not Go). Add:
+
+- `web/`, the Svelte app, scaffolded by `svelte-setup`;
+- `rust-embed` with `features = ["mime-guess"]`, and the handler from `web-app/references/rust.md`;
+- a UI build step before `cargo` in CI (`pnpm install --frozen-lockfile`, then `pnpm build` in `web/`);
+- the multi-stage `Dockerfile` from `web-app/SKILL.md`, Build order.
 
 ### `deny.toml`
 

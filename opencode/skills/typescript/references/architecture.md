@@ -53,7 +53,7 @@ Every package declares its public surface in `exports` in `package.json`. No dee
 
 ## Path aliases
 
-Use the framework's alias (`$lib` in SvelteKit) and the workspace package names. Do not invent a parallel set of `@/`-style aliases on top. Every alias is another thing that must be configured identically in `tsconfig`, Vite, Vitest, and the editor, and one of them will drift.
+Use the framework's alias (`#lib` in SvelteKit 3, from `imports` in `package.json`) and the workspace package names. Do not invent a parallel set of `@/`-style aliases on top. Every alias is another thing that must be configured identically in `tsconfig`, Vite, Vitest, and the editor, and one of them will drift.
 
 Relative imports within a module's own directory (`./order-total`) are fine and clearer than an alias for a file three lines away.
 
