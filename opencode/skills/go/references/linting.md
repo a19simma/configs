@@ -70,7 +70,7 @@ linters:
             - pkg: github.com/stretchr/testify
               desc: use the standard testing package
             - pkg: github.com/google/go-cmp
-              desc: compare fields or use reflect.DeepEqual
+              desc: compare fields, or use slices.Equal, maps.Equal or proto.Equal
   exclusions:
     generated: lax
     paths:
