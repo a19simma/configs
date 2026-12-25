@@ -294,4 +294,4 @@ Two rules the config cannot express itself:
 
 ## Requesting an addition
 
-State: the job, the `std`-only alternative and why it fails, the crate, its maintenance signal (last release, maintainer count, downloads), its transitive dependency count (`cargo tree -e normal | wc -l`), and its licence. Then wait for approval.
+State the job, the `std`-only alternative and why it fails. Then give a researched table of two or more real candidates, and the hand-written option. Each row holds: pros and cons for this job, maintenance status (last release, releases in the past year, maintainer count and backer, open issues, downloads), RustSec advisories, transitive dependency count (`cargo tree -e normal | wc -l`), and licence. Link the source of each fact, name one recommendation, then wait for approval.

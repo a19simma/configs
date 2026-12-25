@@ -140,8 +140,8 @@ The wire format and RPC client, and the contract between the Svelte SPA and a Go
 When a gap appears, do not install first and justify later. Produce this, then ask:
 
 1. **The gap.** What does the platform, or what we already have, fail to do? Name the code you would otherwise write and roughly how long it is. If the answer is under ~50 lines, write it.
-2. **Alternatives considered.** Two or three real candidates, and why this one. The monoculture rule means adding a package also bans its rivals from every future project; say which ones you are foreclosing.
-3. **Maintenance signal.** Last release date, release cadence over the past year, open-issue trend, number of maintainers, whether it has a named funding or corporate backer. A single-maintainer package with a two-year gap is a fork you have not budgeted for.
+2. **Alternatives considered.** A researched table of two or three real candidates with pros, cons and the maintenance status from item 3 for each, sources linked, and why this one. The monoculture rule means adding a package also bans its rivals from every future project; say which ones you are foreclosing.
+3. **Maintenance status, for every candidate.** Last release date, release cadence over the past year, open-issue trend, number of maintainers, whether it has a named funding or corporate backer. A single-maintainer package with a two-year gap is a fork you have not budgeted for.
 4. **Weight.** Transitive dependency count and install size (`pnpm why <pkg>`, `pnpm pack --dry-run`), plus bundle impact for anything shipped to the browser. Transitive count matters more than size: each one is another publish key that can compromise you.
 5. **Install scripts.** Does it or any transitive dependency want a build? An `allowBuilds` entry is a security decision; see `supply-chain.md`. Read the script and say what it does.
 6. **Types.** Ships its own types, or needs `@types/*`? A `@types` package maintained separately from the library will drift.

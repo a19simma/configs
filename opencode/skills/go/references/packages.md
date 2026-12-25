@@ -64,6 +64,15 @@ The metrics library, for the critical-journey counters (`web-app/references/cuj.
 
 A real Postgres per test package (`references/testing.md`). It brings `testify` into `go.sum` as an indirect dependency. Our code never imports it.
 
+## Approved for one project
+
+An approval here does not carry to another project.
+
+| Module | Project | Job |
+| --- | --- | --- |
+| `golang.org/x/net` (`html`, `idna`) with `golang.org/x/text` | radiant | HTML parsing and international host names |
+| `seehuhn.de/go/pdf` | radiant | PDF text, in a separate process with a hard memory limit and a kill timer |
+
 ## Never allowed
 
 | Banned | Use instead |
@@ -87,4 +96,18 @@ The `depguard` list that `go-setup` writes denies every importable row of this t
 
 ## Ask first
 
-Validation of messages (`protovalidate`), an HTTP client library (use `net/http` first), OpenTelemetry tracing, a job queue, a cache, UUIDs generated in Go, a CLI with subcommands. Name the job and why the standard library falls short.
+Validation of messages (`protovalidate`), an HTTP client library (use `net/http` first), OpenTelemetry tracing, a job queue, a cache, UUIDs generated in Go, a CLI with subcommands.
+
+## Requesting an addition
+
+State the job and why the standard library falls short, with a size estimate for writing it by hand. Then give a researched table of two or more real candidates, and the hand-written option:
+
+| Column | Content |
+| --- | --- |
+| Pros, cons | For this job, with evidence. Run candidates that parse untrusted input against hostile samples |
+| Maintenance | Last release, releases in the past year, maintainer count and backer, open issues, last commit |
+| Advisories | Go vulnerability database and GitHub advisories. "None filed" is not proof of safety |
+| Weight | Modules added to `go.sum`, cgo or not, minimum Go version |
+| Licence | SPDX name |
+
+Link the source of each fact, name one recommendation and what would replace it later, then wait for approval.
