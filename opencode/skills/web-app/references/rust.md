@@ -1,18 +1,19 @@
 # Rust handler
 
-Tested with axum 0.8.9, `rust-embed` 8.14.0 with `mime-guess`, Rust 1.93, and a SvelteKit 3 static build. `rust-embed` is allowed for this shape only (`rust/references/crates.md`).
+Tested with axum 0.8.9, `rust-embed` 8.14.0 with `mime-guess`, Rust 1.93, and a SvelteKit 3 static build. `rust/references/crates.md` lists `rust-embed` and its limits.
 
 ## `Cargo.toml`
 
 ```toml
+[package]
+edition = "2024"
+
 [dependencies]
 axum = "0.8.9"
 rust-embed = { version = "8.14.0", features = ["mime-guess"] }
 serde_json = "1"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net"] }
 ```
-
-`mime-guess` is not a default feature. Without it, `file.metadata.mimetype()` fails to compile.
 
 ## `src/main.rs`
 
@@ -97,8 +98,8 @@ async fn main() {
 
 ## Behaviour
 
-- Debug builds read `web/build` from disk, so a UI rebuild shows without recompiling the Rust. Release builds embed the files.
-- `#[folder]` is relative to the crate root (the directory of `Cargo.toml`); the prototype used `../web/build` from a crate one level down. A missing folder is a compile error.
+- `#[folder]` is relative to the crate root (the directory of `Cargo.toml`). A missing folder is a compile error.
+- `mime-guess` is not a default feature; without it `file.metadata.mimetype()` fails to compile.
 - `mime-guess` sets `text/html` and `text/javascript` with no charset.
 - A known route with the wrong method (`POST /api/ping`) returns 405 with an empty body, not the JSON 404. Register the route with `any` and match the method inside the handler if the contract needs JSON there.
 - The static 405 sends no `Allow` header.

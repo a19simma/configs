@@ -11,7 +11,7 @@ The SvelteKit docs list this shape as an option and recommend a separate `adapte
 
 ## Choices
 
-Each choice is stated here and nowhere else. Change one line to change it for every skill.
+This skill owns each choice. Other skills point here. Change one row to change it for every skill.
 
 | Choice | Value | Alternative |
 | --- | --- | --- |
@@ -31,14 +31,14 @@ Dockerfile      one image, multi-stage: UI, then backend
 
 ## Serving rules
 
-The handler in `references/go.md` or `references/rust.md` implements all four. Copy it, then change it.
+The handler in `references/go.md` or `references/rust.md` implements all four.
 
 1. `/api/` belongs to the backend. Register a catch-all under it that returns a JSON 404, or an unknown API path returns the HTML shell with status 200. Register `/api` too: Go's `ServeMux` otherwise redirects it to `/api/` with an HTML body.
 2. An existing file is served as is, with its MIME type. An unknown path gets `200.html` with status 200. A missing file under `_app/` gets 404, never HTML.
 3. `_app/immutable/*` is cached for a year with `immutable`. Everything else, the shell included, is `no-cache`.
 4. The binary embeds the UI. No directory setting, no second container.
 
-With `adapter-static` and `fallback: '200.html'` the build holds no `index.html`: `/` and every route are served by the fallback. If you turn on `prerender`, prerendered pages land as `about.html` rather than `about/index.html`, so the handler must map `/about` to `about.html`. The handlers do not.
+The SPA build holds no `index.html`; the `200.html` fallback serves `/` and every route (`svelte/references/sveltekit.md`). With `prerender` on, pages land as `about.html`, and the handlers serve only exact file names, so a prerendering app needs a handler change (`svelte/references/sveltekit.md`).
 
 ## Security rules
 
@@ -50,22 +50,17 @@ With `adapter-static` and `fallback: '200.html'` the build holds no `index.html`
 
 ## API contract
 
-One typed client module in `web/src/lib/api/`. Components call it and never call `fetch`. It parses every response through a schema, and handles 401 and error shapes in one place.
+One typed client module in `web/src/lib/api/`. Components call it and never call `fetch`. It parses every response through a `valibot` schema, and handles 401 and error shapes in one place.
 
 ## Development
 
-Vite serves the UI and proxies `/api` to the backend through `server.proxy` in `vite.config.js`:
+Vite serves the UI and proxies `/api` to the backend through `server.proxy` in `vite.config.ts`, beside the plugin config in `svelte/references/sveltekit.md`:
 
 ```js
-export default defineConfig({
-	server: { proxy: { '/api': 'http://127.0.0.1:8080' } },
-	plugins: [sveltekit({ adapter: adapter({ fallback: '200.html' }) })]
-});
+server: { proxy: { '/api': 'http://127.0.0.1:8080' } },
 ```
 
 The backend must check `Origin` on WebSockets itself: Vite does not check it on proxied upgrades.
-
-SvelteKit 3 keeps its options in `vite.config.js` and has no `$lib`: `svelte/references/sveltekit.md`.
 
 ## Build order
 
@@ -73,7 +68,7 @@ UI first, then the backend. A missing `web/build` fails compilation in both lang
 
 ```
 error: #[derive(RustEmbed)] folder '…/web/build' does not exist
-web/embed.go:3:12: pattern all:build: no matching files found
+web/embed.go: pattern all:build: no matching files found
 ```
 
 CI runs the UI build before `cargo` or `go`. The Dockerfile builds `web/` in its own stage and copies `web/build` into the backend stage.

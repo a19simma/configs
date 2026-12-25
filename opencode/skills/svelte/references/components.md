@@ -115,7 +115,7 @@ Svelte warns on a11y problems at compile time, and `--fail-on-warnings` means th
 
 - Interactive things are `<button>` and `<a>`, not `<div onclick>`. The keyboard and screen-reader behaviour comes free.
 - Every input has a `<label for>`; use `$props.id()` to generate the id.
-- Fix the warning. `<!-- svelte-ignore -->` is banned; silence a warning the project accepts with `compilerOptions.warningFilter` in the `sveltekit({...})` call in `vite.config.js`.
+- Fix the warning. `<!-- svelte-ignore -->` is banned; silence a warning the project accepts with `compilerOptions.warningFilter` in the `sveltekit({...})` call in `vite.config.ts`.
 
 ## Loading and error states
 

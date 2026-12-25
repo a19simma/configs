@@ -82,7 +82,7 @@ The wire format and RPC client. **Rule:** the schema is the boundary parser: gen
 
 ### Schema validation for everything not covered by protobuf
 
-`valibot` is the sanctioned choice, for exactly three jobs: parsing `process.env` into a typed config object at startup, parsing form input, and parsing third-party HTTP responses.
+`valibot` is the sanctioned choice, for exactly four jobs: parsing `process.env` into a typed config object at startup, parsing form input, parsing the app's own backend responses in the API client, and parsing third-party HTTP responses.
 
 **Why:** its API is a set of independent functions rather than a method chain, so a bundler keeps only the validators actually used. Schemas that ship to the browser (form validation in particular) cost a fraction of the chained-builder alternative.
 

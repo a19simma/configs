@@ -34,8 +34,8 @@ Only for this shape, and only when Rust is the chosen backend (`web-app/SKILL.md
 
 - `web/`, the Svelte app, scaffolded by `svelte-setup`;
 - `rust-embed` with `features = ["mime-guess"]`, and the handler from `web-app/references/rust.md`;
-- a UI build step before `cargo` in CI (`pnpm install --frozen-lockfile`, then `pnpm build` in `web/`), since `cargo check` fails without `web/build`;
-- a multi-stage `Dockerfile`: a Node stage builds `web/`, a Rust stage copies `web/build` and builds the binary, and the final image holds the binary alone.
+- a UI build step before `cargo` in CI (`pnpm install --frozen-lockfile`, then `pnpm build` in `web/`);
+- the multi-stage `Dockerfile` from `web-app/SKILL.md`, Build order.
 
 ### `deny.toml`
 
@@ -146,7 +146,7 @@ The crate's error enum, its three impls, and the `impl_from!` macro, per `rust/r
 - run: cargo test --doc
 - run: cargo deny check
 ```
-Add `cargo machete` and `cargo semver-checks` where they apply. For a web app with bundled UI, put the UI build first: every `cargo` step needs `web/build`. Pin the toolchain with `dtolnay/rust-toolchain` and cache with `Swatinem/rust-cache`.
+Add `cargo machete` and `cargo semver-checks` where they apply. Pin the toolchain with `dtolnay/rust-toolchain` and cache with `Swatinem/rust-cache`.
 
 ## 3. Report
 

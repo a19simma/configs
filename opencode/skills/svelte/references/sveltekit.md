@@ -6,7 +6,7 @@ Sources: [Single-page apps](https://svelte.dev/docs/kit/single-page-apps), [Rout
 
 The default app. `web-app/SKILL.md` owns the shape and the choice of SvelteKit over plain Vite; this section is the SvelteKit configuration.
 
-**`vite.config.js`:**
+**`vite.config.ts`:**
 
 ```js
 import adapter from '@sveltejs/adapter-static';
@@ -24,13 +24,13 @@ export default defineConfig({
 - `$lib` is removed. Map `#lib/*` to `./src/lib/*` under `imports` in `package.json` and import `#lib/api/client`.
 - The build holds no `index.html`: the fallback `200.html` serves `/` and every route. With `prerender` on, pages land as `about.html`.
 - With `fallback` set, the adapter skips its check for routes it cannot prerender, so the build does not catch a leftover server route. `svelte-setup` adds a CI step that does.
-- `load` runs in the browser. It calls the API client and returns data. It writes no state.
+- `load` runs in the browser. It calls the API client, returns data, and writes no state (`state.md`, "`load` functions are pure").
 
-**An SPA loses:** `+page.server.*` and `+layout.server.*` loads, form actions, `+server.*` endpoints, `hooks.server.*`, and the remote `query`, `form` and `command` functions. Everything on that list moves to the backend. Mutations go through the API client; `svelte/SKILL.md` non-negotiable 4.
-
-Everything below this line applies to an approved server deployment only.
+**An SPA loses:** `+page.server.*` and `+layout.server.*` loads, form actions, `+server.*` endpoints, `hooks.server.*`, and the remote `query`, `form` and `command` functions. Everything on that list moves to the backend. Mutations go through the API client (the API-client rule in `svelte/SKILL.md`).
 
 ## Approved server deployments
+
+`adapter-node` only, with the user's approval and an ADR (`web-app/SKILL.md`). Everything below applies to it, not to the SPA.
 
 ## The file table
 

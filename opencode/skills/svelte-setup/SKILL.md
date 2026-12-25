@@ -17,11 +17,11 @@ Ask only what changes the output. Skip a question whose answer is already visibl
 | Question | Changes |
 | --- | --- |
 | App or component library? | the SPA in `web/` below, or `@sveltejs/package` and an `exports` surface |
-| Backend: Go, or Rust? | the dev proxy target and the API client base. Go is the default; Rust needs one of the two reasons in `web-app/SKILL.md`, recorded in the project |
+| Backend: Go, or Rust? | the dev proxy target and the API client base. Defaults and reasons: `web-app/SKILL.md`, Choices |
 | One or two screens, or more? | plain Vite, or SvelteKit with `adapter-static` (`web-app/SKILL.md`, UI framework) |
 | Auth: session cookie, or none yet? | whether the API client's 401 handling and a sign-in route are written now |
 
-A standalone SvelteKit server needs the user's approval and an ADR (`web-app/SKILL.md`). Without both, do not scaffold one.
+Scaffold a standalone SvelteKit server only with the approval and ADR that `web-app/SKILL.md` requires.
 
 Defaults when the user says "just pick": app, Go backend, SvelteKit with `adapter-static`, session cookie, Tailwind.
 
@@ -39,7 +39,7 @@ The Svelte plugin (`sveltekit({...})` or `svelte()`), `@tailwindcss/vite`, and `
 
 ### `src/lib/api/`
 
-The typed API client, per `web-app/SKILL.md`, API contract: one module, a typed function per endpoint, 401 and error shapes handled once. Responses are parsed with `valibot`, not asserted.
+The typed API client, per `web-app/SKILL.md`, API contract: one module, a typed function per endpoint, 401 and error shapes handled once. Responses are parsed, not asserted (`typescript/references/packages.md`, `valibot`).
 
 ### `src/app.css`
 
@@ -62,7 +62,7 @@ Add to the workflow `typescript-setup` wrote:
 - run: "! git ls-files 'src/**/+*.server.*' 'src/**/+server.*' 'src/hooks.server.*' | grep ."
 ```
 
-`--fail-on-warnings` is the point: the a11y warnings are merge blockers, and without the flag they scroll past. The second step fails on a leftover server route: with `fallback` set, the adapter skips its check for routes it cannot prerender, so the build does not catch one.
+`--fail-on-warnings` is the point: the a11y warnings are merge blockers, and without the flag they scroll past. The second step fails on a leftover server route; the build does not catch one (`svelte/references/sveltekit.md`).
 
 ## 3. Report
 

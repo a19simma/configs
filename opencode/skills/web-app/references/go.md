@@ -30,6 +30,8 @@ func FS() fs.FS {
 
 ## Handler
 
+The `web` import path is the module path from `go.mod` plus `/web`.
+
 ```go
 package main
 
@@ -43,7 +45,7 @@ import (
 	"path"
 	"strings"
 
-	"protoapp/web"
+	"example.com/app/web"
 )
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

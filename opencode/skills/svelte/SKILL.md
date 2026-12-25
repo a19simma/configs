@@ -1,6 +1,6 @@
 ---
 name: svelte
-description: Svelte 5 SPAs, and SvelteKit servers where approved: runes over stores, component and prop design, snippets, state placement, the typed API client, scoped styling with Tailwind, component testing. Load before writing or editing any .svelte or .svelte.ts file, a SvelteKit route, or the SvelteKit config, and when asked whether Svelte code is idiomatic or where state belongs.
+description: Svelte 5 SPAs, and SvelteKit servers where approved: runes over stores, component and prop design, snippets, state placement, the typed API client, scoped styling with Tailwind, component testing. Load before writing or editing any .svelte or .svelte.ts file, SvelteKit server code (load, form actions, hooks), a SvelteKit route, or the SvelteKit config, and when asked whether Svelte code is idiomatic or where state belongs.
 ---
 
 # Svelte 5 Best Practices
@@ -27,7 +27,7 @@ This skill sits on top of `typescript/SKILL.md`, which owns types, module layout
 
 ## Non-negotiables
 
-1. **The default app is a client-only SPA.** Read `web-app/SKILL.md` for the shape: the backend serves the UI and `/api/`, and owns auth, validation and secrets. `load` may call the API client. It must not write state.
+1. **The default app is a client-only SPA.** Read `web-app/SKILL.md` for the shape: the backend serves the UI and `/api/`, and owns auth, validation and secrets. `load` may call the API client and writes no state.
 2. **Svelte 5 runes only.** No `export let`, no `$:` reactive statements, no `on:click`, no `svelte/store` in new code. Runes are compiler symbols, not functions:
 
    > "They're not values — you can't assign them to a variable or pass them as arguments to a function"
@@ -41,12 +41,12 @@ This skill sits on top of `typescript/SKILL.md`, which owns types, module layout
 
 ### Only with a SvelteKit server
 
-Applies to the approved server deployments in `references/sveltekit.md`, not to the SPA.
+Applies to the approved server deployments in `references/sveltekit.md`.
 
 1. **No shared mutable state at module scope on the server.** A `let` in a `.svelte.ts` module is one variable for every concurrent user of the process. Alice's data reaches Bob. Request-scoped state goes through `load` return values or `setContext`. See `references/state.md`.
 2. **`load` functions are pure.** They return data. They do not write to stores, mutate globals, or perform side effects.
 3. **The server/client boundary is explicit and deliberate.** `+page.server.ts` "always run[s] on the server"; `+page.ts` runs "both on the server and in the browser". Secrets, database access, and `$env/static/private` exist only on the server side of that line, enforced by the compiler.
-4. **Mutations go through form actions or remote functions**, not `fetch` in an event handler. This replaces non-negotiable 4 on a server deployment.
+4. **Mutations go through form actions or remote functions**, not `fetch` in an event handler. This replaces the API-client rule on a server deployment.
 
 ## Reviewing
 

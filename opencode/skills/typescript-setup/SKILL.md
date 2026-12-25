@@ -16,7 +16,7 @@ Ask only what changes the output. Skip a question whose answer is already visibl
 
 | Question | Changes |
 | --- | --- |
-| Shape: library, Svelte SPA in `web/`, Node service, CLI? | which allowlist profile applies; `lib` and `module` targets; whether `@sveltejs/kit` appears. A Svelte SPA gets `dom` in scope and no Node service profile (`web-app/SKILL.md`) |
+| Shape: library, Svelte SPA in `web/`, Node service, CLI? | which allowlist profile applies; `lib` and `module` targets; whether `@sveltejs/kit` appears. A Svelte SPA gets `dom` in scope, and the Node service profile does not apply (`web-app/SKILL.md`) |
 | Single package or workspace? | root `tsconfig` with project references and a `packages/*` layout, or one flat config |
 | Runtime: Node version, or browser too? | `lib`, `target`, `types`, whether `dom` is in scope |
 | Published to npm, or internal? | the `exports` field, `declaration`, `"private": true`, whether API surface gets a doc gate |

@@ -135,7 +135,7 @@ This is the pattern from [axum's own testing example](https://github.com/tokio-r
 
 ### `rust-embed` with `mime-guess`: bundled UI
 
-**Rule:** allowed for one job: embedding the built Svelte UI in a web app (`web-app/SKILL.md`). Enable the `mime-guess` feature; `mimetype()` needs it. The handler in `web-app/references/rust.md` writes the cache headers and the SPA fallback. It reads `web/build` from disk in debug builds and embeds it in release builds.
+**Rule:** allowed for one job: embedding the built Svelte UI in a web app (`web-app/SKILL.md`). Enable the `mime-guess` feature. The handler in `web-app/references/rust.md` writes the cache headers and the SPA fallback. Debug builds read `web/build` from disk, so a UI rebuild shows without recompiling; release builds embed it.
 
 **Why:** one binary serves the UI and the API, and the UI and API versions cannot drift apart.
 
