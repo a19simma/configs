@@ -15,7 +15,7 @@ This skill owns each choice. Other skills point here. Change one row to change i
 
 | Choice | Value | Alternative |
 | --- | --- | --- |
-| Backend | Go (`references/go.md`) | Rust with axum (`references/rust.md`), when performance is critical or the Rust ecosystem has better support for a critical feature. The project records which reason applies |
+| Backend | Go (`references/go.md`; standards in `go/SKILL.md`, scaffold with `go-setup/SKILL.md`) | Rust with axum (`references/rust.md`; standards in `rust/SKILL.md`), when performance is critical or the Rust ecosystem has better support for a critical feature. The project records which reason applies |
 | UI framework | SvelteKit with `adapter-static`, client-only | Plain Vite for an app with one or two screens |
 | UI delivery | Embedded in the binary | Files beside the binary, only with the user's approval |
 
