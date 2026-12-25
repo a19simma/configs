@@ -76,3 +76,7 @@ CI runs the UI build before `cargo` or `go`. The Dockerfile builds `web/` in its
 ## Verification
 
 API tests drive the backend. Playwright drives the built binary, not the Vite dev server. See `verify-harness/SKILL.md`.
+
+## Critical user journeys
+
+A project lists 1 to 3 critical user journeys; everything else is tested at a lower level. Each journey gets one `@cuj` Playwright test before merge, server-side event counts in production, and, for a read-only smoke test, a run after each deploy. Production runs select tests by the `@prod-safe` tag, never by excluding tags. Rules, event definitions, config and examples: `references/cuj.md`. How checks are documented and driven: `verify-harness/SKILL.md`.
